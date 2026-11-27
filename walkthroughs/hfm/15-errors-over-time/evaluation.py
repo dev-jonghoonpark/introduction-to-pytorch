@@ -1,0 +1,62 @@
+"""12.2 은닉 유체 메카니즘(HFM) - 평가
+
+train.py 가 저장한 가중치를 불러와 모든 시각에서 c, u, v, p 의 상대 오차를 재고,
+마지막 시각의 정답과 예측을 나란히 그린다. u, v, p 는 학습 때 한 번도 보여 주지 않은 값이다.
+
+실행: uv run python ch12_scientific/hfm/evaluation.py   (먼저 train.py 를 실행해 둔다)
+"""
+
+# %%
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import torch
+from mat_to_numpy import snapshot
+from utils import PINN, field_errors
+
+from ptintro import save_fig
+
+FIELD_NAMES = "cuvp"  # 모델 출력의 열 순서
+
+
+# %%
+def load_model(path, device):
+    """저장된 가중치로 PINN 을 복원한다.
+
+    입력 정규화 통계(mean, std)도 가중치 파일에 들어 있어서 학습 데이터를 다시 볼 필요가 없다.
+    """
+    if not Path(path).exists():
+        raise SystemExit(
+            f"가중치 파일이 없습니다: {path}\n"
+            "먼저 `uv run python ch12_scientific/hfm/train.py` 로 학습하세요."
+        )
+    model = PINN().to(device)
+    model.load_state_dict(torch.load(path, map_location=device, weights_only=True))
+    return model.eval()
+
+
+# %%
+def errors_over_time(model, fields):
+    """모든 시각 스냅숏에서 상대 오차를 잰다. {물리량: [시각별 오차]} 를 돌려준다."""
+    times = fields["T"][0]
+    history = {name: [] for name in FIELD_NAMES}
+    for index, t in enumerate(times):
+        inputs, targets = snapshot(fields, index)
+        errors, _ = field_errors(model, inputs, targets)
+        for name, value in errors.items():
+            history[name].append(value)
+        line = "  ".join(f"{name}: {value:.3f}" for name, value in errors.items())
+        print(f"[t = {t:5.2f}] 상대 오차  {line}")
+    print("평균 상대 오차  " + "  ".join(f"{k}: {sum(v) / len(v):.3f}" for k, v in history.items()))
+    return history
+
+
+def plot_error_graph(times, history):
+    fig, axes = plt.subplots(2, 2, figsize=(9, 7), sharex=True)
+    fig.suptitle("Relative L2 error")
+    for ax, name in zip(axes.flat, FIELD_NAMES):
+        ax.plot(times, history[name], "o-")
+        ax.set_title(f"{name}(t, x, y)")
+    for ax in axes[1]:
+        ax.set_xlabel("time")
+    save_fig("ch12", "hfm_error_graph")

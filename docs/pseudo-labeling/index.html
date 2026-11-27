@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>의사 라벨링 한 단계씩 · 파이토치 예제 한 단계씩</title>
+<meta name="description" content="MNIST 60,000장 가운데 200장만 정답을 안다고 하고, 정답 없는 나머지를 학습에 끌어들이는 의사 라벨링(pseudo labeling) 코드를 빈 파일에서부터 쌓는다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="../app.js"></script>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+  <a class="brand" href="index.html">9.4 준지도 학습<br><b>의사 라벨링 한 단계씩</b></a>
+  <details class="toc" open><summary>단계 목록</summary><ol><li><a href="01-balanced-split.html"><span class="num">01</span><span>클래스마다 같은 수만큼 뽑기</span></a></li><li><a href="02-labeled-and-unlabeled.html"><span class="num">02</span><span>라벨 200장, 라벨 없는 58,800장</span></a></li><li><a href="03-model-and-accuracy.html"><span class="num">03</span><span>모델과 채점 함수</span></a></li><li><a href="04-train-one-epoch.html"><span class="num">04</span><span>라벨 200장으로 한 에폭</span></a></li><li><a href="05-baseline.html"><span class="num">05</span><span>기준 모델: 넘어야 할 선</span></a></li><li><a href="06-pseudo-loss.html"><span class="num">06</span><span>모델의 예측을 정답으로 쓰기</span></a></li><li><a href="07-alpha-schedule.html"><span class="num">07</span><span>의사 라벨의 비중을 천천히 올리기</span></a></li><li><a href="08-two-losses.html"><span class="num">08</span><span>두 손실을 한 걸음에</span></a></li><li><a href="09-online-pseudo-labels.html"><span class="num">09</span><span>방법 1: 학습하면서 의사 라벨 쓰기</span></a></li><li><a href="10-select-confident.html"><span class="num">10</span><span>확신도 높은 예측만 고르기</span></a></li><li><a href="11-offline-pseudo-labels.html"><span class="num">11</span><span>방법 2: 고른 의사 라벨로 이어서 학습</span></a></li><li><a href="12-main.html"><span class="num">12</span><span>세 방법 비교: main()</span></a></li></ol>
+  <div class="part"><a href="../index.html">← 다른 예제 보기</a></div></details>
+</nav>
+<main data-next="01-balanced-split.html">
+<header class="hero">
+  <div class="kicker">9.4 준지도 학습</div>
+  <h1>정답 200장과 정답 없는 58,800장,<br>의사 라벨링 코드가 자라는 과정</h1>
+  <div class="lede"><p>MNIST 60,000장 가운데 200장만 정답을 안다고 하고, 정답 없는 나머지를 학습에 끌어들이는 의사 라벨링(pseudo labeling) 코드를 빈 파일에서부터 쌓는다.
+완성본은 세 가지 모델의 평가 정확도를 비교한다. 정답 200장만으로 학습한 기준 모델, 학습하는 동안 모델 자신의 예측을 정답처럼 함께 쓰는 방법 1, 다 학습한 모델의 예측 가운데 확신도가 높은 것만 골라 라벨로 쓰는 방법 2다.
+순서는 이렇다. 먼저 데이터를 나누고 기준 모델을 만들어 넘어야 할 선을 정한다. 그다음 "모델의 예측을 정답으로 쓰는 손실"을 만들고, 그 손실이 틀린 예측을 더 굳힌다는 것을 숫자로 확인한 뒤, 이를 막는 두 장치(비중을 천천히 올리는 스케줄, 확신도 기준)를 하나씩 붙인다.
+단계마다 붙은 실행 결과는 1분 안에 끝나도록 에폭이나 데이터를 줄인 것이 많다. 줄인 곳에는 줄였다고 적었고, 줄이지 않은 전체 실행 기록은 마지막 단계에 따로 실었다.</p></div>
+  <div class="cta"><a class="btn" href="01-balanced-split.html">01단계부터 시작 →</a><span class="kbd-hint">페이지에서 <kbd>←</kbd> <kbd>→</kbd>로 넘길 수 있다</span></div>
+</header>
+
+<section class="growth">
+  <h2>단계별 코드 줄 수</h2>
+  <div class="bars"><a class="bar" href="01-balanced-split.html" style="--h:11.0%" title="01. 클래스마다 같은 수만큼 뽑기 — 35줄"><span class="fill"></span><span class="lbl">1</span></a><a class="bar" href="02-labeled-and-unlabeled.html" style="--h:28.4%" title="02. 라벨 200장, 라벨 없는 58,800장 — 90줄"><span class="fill"></span><span class="lbl">2</span></a><a class="bar" href="03-model-and-accuracy.html" style="--h:43.5%" title="03. 모델과 채점 함수 — 138줄"><span class="fill"></span><span class="lbl">3</span></a><a class="bar" href="04-train-one-epoch.html" style="--h:51.1%" title="04. 라벨 200장으로 한 에폭 — 162줄"><span class="fill"></span><span class="lbl">4</span></a><a class="bar" href="05-baseline.html" style="--h:63.4%" title="05. 기준 모델: 넘어야 할 선 — 201줄"><span class="fill"></span><span class="lbl">5</span></a><a class="bar" href="06-pseudo-loss.html" style="--h:68.1%" title="06. 모델의 예측을 정답으로 쓰기 — 216줄"><span class="fill"></span><span class="lbl">6</span></a><a class="bar" href="07-alpha-schedule.html" style="--h:71.9%" title="07. 의사 라벨의 비중을 천천히 올리기 — 228줄"><span class="fill"></span><span class="lbl">7</span></a><a class="bar" href="08-two-losses.html" style="--h:75.4%" title="08. 두 손실을 한 걸음에 — 239줄"><span class="fill"></span><span class="lbl">8</span></a><a class="bar" href="09-online-pseudo-labels.html" style="--h:79.5%" title="09. 방법 1: 학습하면서 의사 라벨 쓰기 — 252줄"><span class="fill"></span><span class="lbl">9</span></a><a class="bar" href="10-select-confident.html" style="--h:85.5%" title="10. 확신도 높은 예측만 고르기 — 271줄"><span class="fill"></span><span class="lbl">10</span></a><a class="bar" href="11-offline-pseudo-labels.html" style="--h:89.3%" title="11. 방법 2: 고른 의사 라벨로 이어서 학습 — 283줄"><span class="fill"></span><span class="lbl">11</span></a><a class="bar" href="12-main.html" style="--h:100.0%" title="12. 세 방법 비교: main() — 317줄"><span class="fill"></span><span class="lbl">12</span></a></div>
+  <p class="hint">막대를 누르면 그 단계로 간다.</p>
+</section>
+
+<section class="howto prose">
+  <h2>읽는 법</h2>
+  <ul>
+    <li><b>코드를 직접 칠 필요는 없다.</b> 단계마다 이전 단계와의 diff가 있고, 탭을 바꾸면 그 시점의 파일 전체를 볼 수 있다.</li>
+    <li><b>실행 결과는 진짜다.</b> 각 단계의 <code>demo.py</code>를 그 단계의 코드로 실행한 출력이다. CPU에서 금방 끝나도록 데이터와 반복 횟수를 줄여서 돌렸다.</li>
+    <li><b>마지막 단계의 코드가 완성본이다.</b> 저장소의 <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/blob/master/ch09_improvement/09_pseudo_labeling.py" target="_blank" rel="noopener"><code>ch09_improvement/09_pseudo_labeling.py</code></a>와 같다.</li>
+  </ul>
+</section>
+
+<section class="part-block"><h2>단계</h2><ol class="cards"><li><a href="01-balanced-split.html"><span class="num">01</span><span class="t">클래스마다 같은 수만큼 뽑기</span><span class="d">정답을 아는 200장을 고르게 고른다</span><span class="lines">35줄</span></a></li><li><a href="02-labeled-and-unlabeled.html"><span class="num">02</span><span class="t">라벨 200장, 라벨 없는 58,800장</span><span class="d">MNIST를 네 묶음으로 나눈다</span><span class="lines">90줄</span></a></li><li><a href="03-model-and-accuracy.html"><span class="num">03</span><span class="t">모델과 채점 함수</span><span class="d">CNN, 예측 확률, 정확도</span><span class="lines">138줄</span></a></li><li><a href="04-train-one-epoch.html"><span class="num">04</span><span class="t">라벨 200장으로 한 에폭</span><span class="d">한 에폭이 2걸음으로 끝난다</span><span class="lines">162줄</span></a></li><li><a href="05-baseline.html"><span class="num">05</span><span class="t">기준 모델: 넘어야 할 선</span><span class="d">라벨 200장만으로 89.34%</span><span class="lines">201줄</span></a></li><li><a href="06-pseudo-loss.html"><span class="num">06</span><span class="t">모델의 예측을 정답으로 쓰기</span><span class="d">의사 라벨 손실과 그 위험</span><span class="lines">216줄</span></a></li><li><a href="07-alpha-schedule.html"><span class="num">07</span><span class="t">의사 라벨의 비중을 천천히 올리기</span><span class="d">초반 모델의 예측은 믿지 않는다</span><span class="lines">228줄</span></a></li><li><a href="08-two-losses.html"><span class="num">08</span><span class="t">두 손실을 한 걸음에</span><span class="d">라벨 손실 + α · 의사 라벨 손실</span><span class="lines">239줄</span></a></li><li><a href="09-online-pseudo-labels.html"><span class="num">09</span><span class="t">방법 1: 학습하면서 의사 라벨 쓰기</span><span class="d">fit에 스케줄을 연결한다</span><span class="lines">252줄</span></a></li><li><a href="10-select-confident.html"><span class="num">10</span><span class="t">확신도 높은 예측만 고르기</span><span class="d">42,778장을 고르고 채점한다</span><span class="lines">271줄</span></a></li><li><a href="11-offline-pseudo-labels.html"><span class="num">11</span><span class="t">방법 2: 고른 의사 라벨로 이어서 학습</span><span class="d">고정한 의사 라벨로 한 번 더 학습</span><span class="lines">283줄</span></a></li><li><a href="12-main.html"><span class="num">12</span><span class="t">세 방법 비교: main()</span><span class="d">전체를 한 번에 돌린다</span><span class="lines">317줄</span></a></li></ol></section>
+
+<footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/pseudo-labeling" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
+</main>
+</div>
+</body>
+</html>

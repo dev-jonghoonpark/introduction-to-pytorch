@@ -1,0 +1,100 @@
+"""11.2 MAML - 회귀 문제 (사인 함수 few-shot 회귀)
+
+진폭과 위상이 제각각인 사인 함수 y = a·sin(x + b) 들을 과제(task)로 삼아,
+"점 K개만 보고 경사하강 몇 번이면 그 함수에 맞춰지는 초깃값"을 MAML로 학습한다.
+내부 루프(과제별 적응)와 외부 루프(초깃값 갱신)를 torch.func.functional_call 로 구현하고,
+학습된 초깃값과 무작위 초깃값이 새 과제에 얼마나 빨리 적응하는지 비교한다.
+
+실행: uv run python ch11_meta_learning/01_maml_regression.py
+"""
+
+# %%
+import torch
+import torch.nn.functional as F
+from torch import nn
+from torch.func import functional_call
+
+from ptintro import get_device
+
+# 40 노드짜리 MLP라 CPU로도 충분히 빠르다.
+device = get_device()
+
+# %%
+# 하이퍼파라미터
+K = 5  # K-shot: 과제마다 서포트 점 K개, 쿼리 점 K개
+META_BATCH = 25  # 외부 루프 한 번에 쓰는 과제 수
+INNER_LR = 0.01  # 내부 루프(과제 적응) 학습률
+INNER_STEPS = 1  # 학습 때 내부 루프 경사하강 횟수
+# True 면 1차 근사(FOMAML): 내부 루프 기울기를 상수로 취급해 2차 미분을 생략한다.
+FIRST_ORDER = False
+
+X_RANGE = 5.0  # x ∈ [-5, 5]
+
+
+# %%
+# 과제 분포: y = a·sin(x + b), a ∈ [0.4, 4.4], b ∈ [0, π] (교재와 같은 범위)
+def sample_task():
+    """과제 하나 = 사인 함수 하나. 진폭 a 와 위상 b 를 뽑는다."""
+    a = 4 * (torch.rand(1) + 0.1)
+    b = torch.pi * torch.rand(1)
+    return a, b
+
+
+def sample_points(a, b, n):
+    """과제 (a, b) 에서 점 n개를 뽑아 x, y 를 (n, 1) 텐서로 돌려준다."""
+    x = X_RANGE * (2 * torch.rand(n, 1) - 1)
+    return x.to(device), (a * torch.sin(x + b)).to(device)
+
+
+# %%
+# 모델: 은닉층 2개(40 노드)짜리 MLP. 교재처럼 가중치를 받는 forward 를 따로 만들 필요가 없다.
+class Regressor(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(1, 40), nn.ReLU(), nn.Linear(40, 40), nn.ReLU(), nn.Linear(40, 1)
+        )
+
+    def forward(self, x):
+        return self.net(x)
+
+
+# %%
+# 파라미터를 바꿔 끼운 순전파. functional_call 은 모듈에 들어 있는 파라미터 대신
+# 넘겨준 params({이름: 텐서} 딕셔너리)로 계산한다. 모델 객체의 가중치는 그대로 남는다.
+def loss_with_params(model, params, x, y):
+    return F.mse_loss(functional_call(model, params, (x,)), y)
+
+
+# %%
+# 내부 루프: 서포트 세트로 경사하강을 몇 번 해서 "적응된 파라미터"를 만든다.
+# 모델의 실제 파라미터는 건드리지 않고, 이름 → 텐서 딕셔너리만 새로 만든다.
+def adapt(model, params, x_support, y_support, steps, first_order=False):
+    for _ in range(steps):
+        loss = loss_with_params(model, params, x_support, y_support)
+        # create_graph=True 여야 "기울기를 구하는 과정" 자체가 계산 그래프에 남아서
+        # 외부 루프가 그 과정까지 미분(2차 미분)할 수 있다.
+        grads = torch.autograd.grad(loss, list(params.values()), create_graph=not first_order)
+        params = {name: p - INNER_LR * g for (name, p), g in zip(params.items(), grads)}
+    return params
+
+
+# %%
+def task_query_loss(model):
+    """과제 하나를 뽑아 [서포트로 적응 → 쿼리 손실]을 계산한다. 손실은 초깃값 θ 까지 미분된다."""
+    a, b = sample_task()
+    x_s, y_s = sample_points(a, b, K)  # 서포트: 적응에 쓰는 점
+    x_q, y_q = sample_points(a, b, K)  # 쿼리: 적응이 잘 됐는지 재는 점
+
+    theta = dict(model.named_parameters())  # 현재 초깃값 θ
+    theta_task = adapt(model, theta, x_s, y_s, INNER_STEPS, FIRST_ORDER)  # θ' (내부 루프)
+    return loss_with_params(model, theta_task, x_q, y_q)
+
+
+def meta_step(model, optimizer):
+    """외부 루프 한 번: 과제 여러 개의 쿼리 손실 평균으로 초깃값 θ 를 갱신한다."""
+    meta_loss = sum(task_query_loss(model) for _ in range(META_BATCH)) / META_BATCH
+    optimizer.zero_grad()
+    meta_loss.backward()  # θ' 를 거쳐 θ 까지 역전파
+    optimizer.step()
+    return meta_loss.item()

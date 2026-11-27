@@ -1,0 +1,83 @@
+"""8.6 깊은 K-평균 알고리즘 (Deep K-Means)
+
+합성곱 오토인코더와 K-평균을 한꺼번에 학습한다. 인코더가 만든 잠재 변수가
+"이미지를 복원할 수 있으면서(복원 손실) 군집 중심 근처에 모이도록(군집 손실)" 만든다.
+라벨 없이 학습한 뒤, 군집 번호와 실제 숫자를 헝가리안 알고리즘으로 짝지어 군집 정확도를 잰다.
+
+실행: uv run python ch08_unsupervised/08_deep_kmeans.py
+"""
+
+# %%
+import torch
+from torch import nn
+from torchvision import datasets
+
+from ptintro import DATA_DIR, QUICK
+
+LATENT_SIZE = 10
+
+
+# %%
+# 데이터
+def to_tensor_images(images: torch.Tensor) -> torch.Tensor:
+    """MNIST 원본 (N, 28, 28) uint8 → (N, 1, 28, 28) float, 0~1 범위"""
+    return images.unsqueeze(1).float() / 255
+
+
+def load_data(device: torch.device):
+    """(학습 이미지, 테스트 이미지, 테스트 라벨)을 돌려준다.
+
+    에폭을 여러 번 돌아야 하므로 MNIST 전체를 텐서 하나로 만들어 장치에 올려 둔다.
+    DataLoader로 매번 한 장씩 변환하는 것보다 훨씬 빠르다. 라벨은 평가할 때만 쓴다.
+    """
+    trainset = datasets.MNIST(DATA_DIR, train=True, download=True)
+    testset = datasets.MNIST(DATA_DIR, train=False, download=True)
+    n_train, n_test = (2000, 1000) if QUICK else (len(trainset), len(testset))
+    train_x = to_tensor_images(trainset.data[:n_train]).to(device)
+    test_x = to_tensor_images(testset.data[:n_test]).to(device)
+    test_y = testset.targets[:n_test].numpy()
+    return train_x, test_x, test_y
+
+
+# %%
+# 모델
+class Encoder(nn.Module):
+    """이미지 (배치, 1, 28, 28) → 잠재 변수 (배치, latent_size)"""
+
+    def __init__(self, latent_size: int, k: int = 16):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Conv2d(1, k, 3, stride=2),  # 28 → 13
+            nn.ReLU(),
+            nn.Conv2d(k, 2 * k, 3, stride=2),  # 13 → 6
+            nn.ReLU(),
+            nn.Conv2d(2 * k, 4 * k, 3, stride=1),  # 6 → 4
+            nn.ReLU(),
+            nn.Flatten(),
+            nn.Linear(4 * k * 4 * 4, latent_size),
+            nn.ReLU(),
+        )
+
+    def forward(self, x):
+        return self.net(x)
+
+
+class Decoder(nn.Module):
+    """잠재 변수 (배치, latent_size) → 이미지 (배치, 1, 28, 28)"""
+
+    def __init__(self, latent_size: int, k: int = 16):
+        super().__init__()
+        self.net = nn.Sequential(
+            nn.Linear(latent_size, 4 * k * 4 * 4),
+            nn.ReLU(),
+            nn.Unflatten(1, (4 * k, 4, 4)),
+            nn.ConvTranspose2d(4 * k, 2 * k, 3, stride=1),  # 4 → 6
+            nn.ReLU(),
+            nn.ConvTranspose2d(2 * k, k, 3, stride=2),  # 6 → 13
+            nn.ReLU(),
+            nn.ConvTranspose2d(k, 1, 3, stride=2, output_padding=1),  # 13 → 28
+            nn.Sigmoid(),
+        )
+
+    def forward(self, z):
+        return self.net(z)

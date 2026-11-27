@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAN 한 단계씩 · 파이토치 예제 한 단계씩</title>
+<meta name="description" content="무작위 숫자 128개를 28×28 옷 그림으로 바꾸는 Vanilla GAN을 빈 파일에서 시작해 10단계로 쌓는다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="../app.js"></script>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+  <a class="brand" href="index.html">8.4 생성적 적대 신경망<br><b>GAN 한 단계씩</b></a>
+  <details class="toc" open><summary>단계 목록</summary><ol><li><a href="01-noise-and-generator.html"><span class="num">01</span><span>잡음을 그림으로 바꾸는 생성자</span></a></li><li><a href="02-discriminator.html"><span class="num">02</span><span>진짜인지 가려내는 판별자</span></a></li><li><a href="03-real-data.html"><span class="num">03</span><span>진짜 그림 불러오기</span></a></li><li><a href="04-discriminator-step.html"><span class="num">04</span><span>판별자 한 걸음</span></a></li><li><a href="05-generator-step.html"><span class="num">05</span><span>생성자 한 걸음</span></a></li><li><a href="06-train-one-epoch.html"><span class="num">06</span><span>번갈아 학습하는 한 에폭</span></a></li><li><a href="07-fixed-noise-grid.html"><span class="num">07</span><span>같은 잡음으로 변화 지켜보기</span></a></li><li><a href="08-progress-and-losses.html"><span class="num">08</span><span>학습 과정 남기기: GIF와 손실 곡선</span></a></li><li><a href="09-save-and-load.html"><span class="num">09</span><span>모델 저장하고 불러오기</span></a></li><li><a href="10-main.html"><span class="num">10</span><span>main()으로 묶기</span></a></li></ol>
+  <div class="part"><a href="../index.html">← 다른 예제 보기</a></div></details>
+</nav>
+<main data-next="01-noise-and-generator.html">
+<header class="hero">
+  <div class="kicker">8.4 생성적 적대 신경망</div>
+  <h1>잡음에서 옷 그림까지,<br>GAN 코드가 자라는 과정</h1>
+  <div class="lede"><p>무작위 숫자 128개를 28×28 옷 그림으로 바꾸는 Vanilla GAN을 빈 파일에서 시작해 10단계로 쌓는다.
+완성본은 FashionMNIST 사진 60,000장을 "진짜"로 삼아, 그림을 만드는 <strong>생성자</strong>와 진짜·가짜를 가려내는 <strong>판별자</strong>를 번갈아 학습시키고, 에폭마다 생성한 그림과 두 손실의 변화를 파일로 남긴다.
+순서는 데이터가 흐르는 방향을 따른다. 잡음을 그림으로 바꾸는 생성자, 그림에 점수를 매기는 판별자, 진짜 그림을 꺼내는 로더를 먼저 만들고, 그다음 판별자 한 걸음과 생성자 한 걸음을 따로 만들어 <strong>기울기가 어디까지 흐르고 누구의 가중치가 바뀌는지</strong>를 숫자로 확인한다.
+두 걸음을 한 에폭으로 묶은 뒤에는 결과를 그림으로 보는 도구, 저장과 불러오기, 전체를 잇는 <code>main()</code> 순으로 더한다.</p></div>
+  <div class="cta"><a class="btn" href="01-noise-and-generator.html">01단계부터 시작 →</a><span class="kbd-hint">페이지에서 <kbd>←</kbd> <kbd>→</kbd>로 넘길 수 있다</span></div>
+</header>
+
+<section class="growth">
+  <h2>단계별 코드 줄 수</h2>
+  <div class="bars"><a class="bar" href="01-noise-and-generator.html" style="--h:17.5%" title="01. 잡음을 그림으로 바꾸는 생성자 — 42줄"><span class="fill"></span><span class="lbl">1</span></a><a class="bar" href="02-discriminator.html" style="--h:27.1%" title="02. 진짜인지 가려내는 판별자 — 65줄"><span class="fill"></span><span class="lbl">2</span></a><a class="bar" href="03-real-data.html" style="--h:35.8%" title="03. 진짜 그림 불러오기 — 86줄"><span class="fill"></span><span class="lbl">3</span></a><a class="bar" href="04-discriminator-step.html" style="--h:42.9%" title="04. 판별자 한 걸음 — 103줄"><span class="fill"></span><span class="lbl">4</span></a><a class="bar" href="05-generator-step.html" style="--h:48.3%" title="05. 생성자 한 걸음 — 116줄"><span class="fill"></span><span class="lbl">5</span></a><a class="bar" href="06-train-one-epoch.html" style="--h:54.2%" title="06. 번갈아 학습하는 한 에폭 — 130줄"><span class="fill"></span><span class="lbl">6</span></a><a class="bar" href="07-fixed-noise-grid.html" style="--h:61.3%" title="07. 같은 잡음으로 변화 지켜보기 — 147줄"><span class="fill"></span><span class="lbl">7</span></a><a class="bar" href="08-progress-and-losses.html" style="--h:71.2%" title="08. 학습 과정 남기기: GIF와 손실 곡선 — 171줄"><span class="fill"></span><span class="lbl">8</span></a><a class="bar" href="09-save-and-load.html" style="--h:79.2%" title="09. 모델 저장하고 불러오기 — 190줄"><span class="fill"></span><span class="lbl">9</span></a><a class="bar" href="10-main.html" style="--h:100.0%" title="10. main()으로 묶기 — 240줄"><span class="fill"></span><span class="lbl">10</span></a></div>
+  <p class="hint">막대를 누르면 그 단계로 간다.</p>
+</section>
+
+<section class="howto prose">
+  <h2>읽는 법</h2>
+  <ul>
+    <li><b>코드를 직접 칠 필요는 없다.</b> 단계마다 이전 단계와의 diff가 있고, 탭을 바꾸면 그 시점의 파일 전체를 볼 수 있다.</li>
+    <li><b>실행 결과는 진짜다.</b> 각 단계의 <code>demo.py</code>를 그 단계의 코드로 실행한 출력이다. CPU에서 금방 끝나도록 데이터와 반복 횟수를 줄여서 돌렸다.</li>
+    <li><b>마지막 단계의 코드가 완성본이다.</b> 저장소의 <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/blob/master/ch08_unsupervised/05_gan.py" target="_blank" rel="noopener"><code>ch08_unsupervised/05_gan.py</code></a>와 같다.</li>
+  </ul>
+</section>
+
+<section class="part-block"><h2>단계</h2><ol class="cards"><li><a href="01-noise-and-generator.html"><span class="num">01</span><span class="t">잡음을 그림으로 바꾸는 생성자</span><span class="d">숫자 128개가 28×28 그림이 된다</span><span class="lines">42줄</span></a></li><li><a href="02-discriminator.html"><span class="num">02</span><span class="t">진짜인지 가려내는 판별자</span><span class="d">그림 한 장에 점수 하나</span><span class="lines">65줄</span></a></li><li><a href="03-real-data.html"><span class="num">03</span><span class="t">진짜 그림 불러오기</span><span class="d">FashionMNIST를 -1~1 범위로</span><span class="lines">86줄</span></a></li><li><a href="04-discriminator-step.html"><span class="num">04</span><span class="t">판별자 한 걸음</span><span class="d">진짜는 1, 가짜는 0으로</span><span class="lines">103줄</span></a></li><li><a href="05-generator-step.html"><span class="num">05</span><span class="t">생성자 한 걸음</span><span class="d">가짜에 라벨 1을 붙인다</span><span class="lines">116줄</span></a></li><li><a href="06-train-one-epoch.html"><span class="num">06</span><span class="t">번갈아 학습하는 한 에폭</span><span class="d">배치마다 판별자 한 번, 생성자 한 번</span><span class="lines">130줄</span></a></li><li><a href="07-fixed-noise-grid.html"><span class="num">07</span><span class="t">같은 잡음으로 변화 지켜보기</span><span class="d">그림 여러 장을 격자 한 장으로</span><span class="lines">147줄</span></a></li><li><a href="08-progress-and-losses.html"><span class="num">08</span><span class="t">학습 과정 남기기: GIF와 손실 곡선</span><span class="d">손실 곡선은 그림 옆에 놓고 읽는다</span><span class="lines">171줄</span></a></li><li><a href="09-save-and-load.html"><span class="num">09</span><span class="t">모델 저장하고 불러오기</span><span class="d">가중치를 파일로, 파일을 다시 생성자로</span><span class="lines">190줄</span></a></li><li><a href="10-main.html"><span class="num">10</span><span class="t">main()으로 묶기</span><span class="d">지금까지 만든 조각을 순서대로 부른다</span><span class="lines">240줄</span></a></li></ol></section>
+
+<footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/gan" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+"""11.2 MAML - 회귀 문제 (사인 함수 few-shot 회귀)
+
+진폭과 위상이 제각각인 사인 함수 y = a·sin(x + b) 들을 과제(task)로 삼아,
+"점 K개만 보고 경사하강 몇 번이면 그 함수에 맞춰지는 초깃값"을 MAML로 학습한다.
+내부 루프(과제별 적응)와 외부 루프(초깃값 갱신)를 torch.func.functional_call 로 구현하고,
+학습된 초깃값과 무작위 초깃값이 새 과제에 얼마나 빨리 적응하는지 비교한다.
+
+실행: uv run python ch11_meta_learning/01_maml_regression.py
+"""
+
+# %%
+import torch
+
+from ptintro import get_device
+
+device = get_device()
+
+# %%
+# 하이퍼파라미터
+K = 5  # K-shot: 과제마다 서포트 점 K개, 쿼리 점 K개
+
+X_RANGE = 5.0  # x ∈ [-5, 5]
+
+
+# %%
+# 과제 분포: y = a·sin(x + b), a ∈ [0.4, 4.4], b ∈ [0, π] (교재와 같은 범위)
+def sample_task():
+    """과제 하나 = 사인 함수 하나. 진폭 a 와 위상 b 를 뽑는다."""
+    a = 4 * (torch.rand(1) + 0.1)
+    b = torch.pi * torch.rand(1)
+    return a, b
+
+
+def sample_points(a, b, n):
+    """과제 (a, b) 에서 점 n개를 뽑아 x, y 를 (n, 1) 텐서로 돌려준다."""
+    x = X_RANGE * (2 * torch.rand(n, 1) - 1)
+    return x.to(device), (a * torch.sin(x + b)).to(device)

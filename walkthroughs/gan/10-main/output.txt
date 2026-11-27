@@ -1,0 +1,27 @@
+※ 완성본을 그대로 돌리면 60,000장으로 30에폭(18,000번 갱신)이라 CPU에서 1분 안에 끝나지 않는다.
+   그래서 환경 변수 QUICK=1 을 켜고 main()을 부른다. 코드는 한 줄도 바꾸지 않는다
+   subset(trainset, 2000) → 그림 2,000장 (배치 20개)
+   epochs(30, quick=2)    → 2에폭  ⇒ 모두 40번 갱신
+
+1) gan.main() 실행 (두 점선 사이가 main()이 찍은 것)
+------------------------------------------------------------
+사용 장치: cpu
+[  1/2] 생성자 손실 0.549 | 판별자 손실 1.148
+[  2/2] 생성자 손실 1.226 | 판별자 손실 1.161
+그림 저장: outputs/ch08/05_gan_progress.gif, 05_gan_last_epoch.png (2프레임)
+그림 저장: outputs/ch08/05_gan_loss.png
+그림 저장: outputs/ch08/05_gan_samples.png
+------------------------------------------------------------
+
+2) main()이 남긴 파일
+   models/fmnist_gan_generator.pth              5837.9 KB
+   models/fmnist_gan_discriminator.pth          5707.9 KB
+   outputs/ch08/05_gan_progress.gif              132.0 KB
+   outputs/ch08/05_gan_last_epoch.png            120.4 KB
+   outputs/ch08/05_gan_loss.png                   31.5 KB
+   outputs/ch08/05_gan_samples.png               427.8 KB
+
+3) 마지막 그림 05_gan_samples.png: 저장한 생성자를 불러와 새 잡음 64개로 만든 것
+[[image:samples]]
+   → 40번 갱신으로는 아직 잡음이다. 처음부터 끝까지 오류 없이 이어진다는 것만 확인했다
+   → 옷 모양이 나오는 과정은 8단계(960번 갱신)의 그림을 보면 된다
