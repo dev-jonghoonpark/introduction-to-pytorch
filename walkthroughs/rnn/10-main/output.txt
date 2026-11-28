@@ -1,0 +1,47 @@
+1) 맨 위에 모은 설정값
+   SEQUENCE_LENGTH  = 5
+   N_TRAIN          = 200
+   HIDDEN_SIZE      = 8
+   NUM_LAYERS       = 2
+   NUM_EPOCHS       = 300
+   QUICK = False → epochs(NUM_EPOCHS, quick=20) = 300
+   → 이 demo 는 줄이지 않고 완성본 그대로 300 에폭을 돈다. CPU 에서 몇 초면 끝난다
+
+2) rnn.main() 실행 (두 점선 사이가 main() 이 찍은 것)
+------------------------------------------------------------
+사용 장치: cpu
+학습 x: (200, 5, 4), y: (200, 1)
+테스트 x: (226, 5, 4), y: (226, 1)
+VanillaRNN(
+  (rnn): RNN(4, 8, num_layers=2, batch_first=True)
+  (fc): Linear(in_features=40, out_features=1, bias=True)
+)
+[에폭   1] 학습 손실: 0.09949
+[에폭  50] 학습 손실: 0.00589
+[에폭 100] 학습 손실: 0.00395
+[에폭 150] 학습 손실: 0.00321
+[에폭 200] 학습 손실: 0.00291
+[에폭 250] 학습 손실: 0.00282
+[에폭 300] 학습 손실: 0.00255
+그림 저장: outputs/ch07/01_vanilla_rnn_loss.png
+학습 구간  MSE(정규화): 0.00253  RMSE: 17.0 포인트
+테스트 구간  MSE(정규화): 0.02655  RMSE: 55.2 포인트
+그림 저장: outputs/ch07/01_vanilla_rnn_prediction.png
+------------------------------------------------------------
+   → 8단계, 9단계의 demo 가 손으로 이어 붙였던 순서 그대로다. 숫자도 같다
+
+3) main() 이 남긴 그림 두 장
+   outputs/ch07/01_vanilla_rnn_loss.png  38.5 KB
+   outputs/ch07/01_vanilla_rnn_prediction.png  107.3 KB
+[[image:prediction]]
+
+4) 시드만 바꿔서 다시 학습하면 (가중치의 초깃값과 배치 순서가 달라진다)
+   시드   학습 RMSE   테스트 RMSE
+     42       17.0         55.2
+      0       17.1         51.3
+      1       18.3         59.0
+      2       17.2         49.9
+      3       18.7         52.7
+   → 테스트 RMSE 가 시드에 따라 49.9 ~ 59.0 로 달라진다
+     평균 53.6, 표준편차 3.6 (시드 5개)
+   → 모델을 바꿔서 이 폭보다 작은 차이가 났다면 모델 덕분이라고 말할 수 없다

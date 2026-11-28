@@ -14,22 +14,19 @@ from torch import nn
 
 from ptintro import epochs, get_device, set_seed
 
-set_seed(42)
-device = get_device()
-print(f"사용 장치: {device}")
-
-# %%
-# 데이터: 직전 5일의 시가·고가·저가·거래량 → 다음 날 종가 (스케일러는 학습 구간으로만 fit)
-sequence_length = 5
-data = load_kospi(sequence_length=sequence_length, n_train=200)
-# x: [샘플 수, 시퀀스 길이, 특징 수] = (200, 5, 4), y: (200, 1)
-print(f"학습 x: {tuple(data.x_train.shape)}, y: {tuple(data.y_train.shape)}")
-print(f"테스트 x: {tuple(data.x_test.shape)}, y: {tuple(data.y_test.shape)}")
+SEQUENCE_LENGTH = 5  # 직전 며칠을 보고 다음 날을 맞힐지
+N_TRAIN = 200  # 앞쪽 윈도 200개로 학습하고 나머지로 테스트한다
+HIDDEN_SIZE = 8  # 은닉 상태의 크기
+NUM_LAYERS = 2  # GRU를 몇 층 쌓을지
+NUM_EPOCHS = 300
 
 
 # %%
+# 모델
 class GRU(nn.Module):
-    def __init__(self, input_size: int, hidden_size: int, sequence_length: int, num_layers: int):
+    """직전 며칠의 특징 [배치, 시퀀스 길이, 특징 수] → 다음 날 종가 [배치, 1]"""
+
+    def __init__(self, input_size: int, hidden_size: int, num_layers: int, sequence_length: int):
         super().__init__()
         self.hidden_size = hidden_size
         self.num_layers = num_layers
@@ -48,17 +45,28 @@ class GRU(nn.Module):
         return self.fc(out)  # [배치, 1]
 
 
-model = GRU(
-    input_size=data.input_size, hidden_size=8, sequence_length=sequence_length, num_layers=2
-).to(device)
-print(model)
-
 # %%
-# 학습: MSE 손실 + Adam(lr=1e-3), 배치 크기 20
-losses = train(model, data, device, num_epochs=epochs(300, quick=20))
-plot_loss(losses, "03_gru")
+def main() -> None:
+    set_seed(42)
+    device = get_device()
+    print(f"사용 장치: {device}")
 
-# %%
-# 평가: 학습에 쓰지 않은 뒤쪽 구간(테스트)의 오차를 따로 본다.
-result = evaluate(model, data, device)
-plot_prediction(result, "03_gru")
+    # 데이터: 직전 SEQUENCE_LENGTH 일의 특징 4개 → 다음 날 종가
+    data = load_kospi(SEQUENCE_LENGTH, N_TRAIN)
+    print(f"학습 x: {tuple(data.x_train.shape)}, y: {tuple(data.y_train.shape)}")
+    print(f"테스트 x: {tuple(data.x_test.shape)}, y: {tuple(data.y_test.shape)}")
+
+    model = GRU(data.input_size, HIDDEN_SIZE, NUM_LAYERS, SEQUENCE_LENGTH).to(device)
+    print(model)
+
+    # 학습: MSE 손실 + Adam(lr=1e-3), 배치 크기 20
+    losses = train(model, data, device, num_epochs=epochs(NUM_EPOCHS, quick=20))
+    plot_loss(losses, "03_gru")
+
+    # 평가: 학습에 쓰지 않은 뒤쪽 구간(테스트)의 오차를 따로 본다
+    result = evaluate(model, data, device)
+    plot_prediction(result, "03_gru")
+
+
+if __name__ == "__main__":
+    main()

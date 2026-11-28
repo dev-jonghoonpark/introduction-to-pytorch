@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNN 한 단계씩 · 파이토치 예제 한 단계씩</title>
+<meta name="description" content="32×32 컬러 사진을 10가지 사물로 분류하는 ResNet18을 빈 파일에서 시작해 14단계로 쌓는다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="../app.js"></script>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+  <a class="brand" href="index.html">6장 합성곱 신경망<br><b>CNN 한 단계씩</b></a>
+  <details class="toc" open><summary>단계 목록</summary><ol><li><a href="01-one-image.html"><span class="num">01</span><span>이미지 한 장은 어떤 텐서인가</span></a></li><li><a href="02-convolution.html"><span class="num">02</span><span>합성곱 한 층이 하는 일</span></a></li><li><a href="03-pooling-and-head.html"><span class="num">03</span><span>특징 맵을 줄여 점수 10개로</span></a></li><li><a href="04-conv-block.html"><span class="num">04</span><span>합성곱 두 층을 묶은 블록</span></a></li><li><a href="05-stack-into-classifier.html"><span class="num">05</span><span>블록을 쌓아 분류기로</span></a></li><li><a href="06-train-one-epoch.html"><span class="num">06</span><span>학습 데이터를 한 바퀴 돌기</span></a></li><li><a href="07-evaluate.html"><span class="num">07</span><span>처음 보는 사진으로 정확도 재기</span></a></li><li><a href="08-deeper-is-worse.html"><span class="num">08</span><span>깊게 쌓았더니 더 나빠진다</span></a></li><li><a href="09-shortcut.html"><span class="num">09</span><span>입력을 출력에 더하는 지름길</span></a></li><li><a href="10-shortcut-1x1.html"><span class="num">10</span><span>모양이 바뀌는 곳의 지름길</span></a></li><li><a href="11-resnet18.html"><span class="num">11</span><span>이름으로 ResNet18 만들기</span></a></li><li><a href="12-save-and-load.html"><span class="num">12</span><span>가중치 저장과 불러오기</span></a></li><li><a href="13-plots.html"><span class="num">13</span><span>결과를 그림으로 남기기</span></a></li><li><a href="14-main.html"><span class="num">14</span><span>main()으로 묶기</span></a></li></ol>
+  <div class="part"><a href="../index.html">← 다른 예제 보기</a></div></details>
+</nav>
+<main data-next="01-one-image.html">
+<header class="hero">
+  <div class="kicker">6장 합성곱 신경망</div>
+  <h1>필터 한 장에서 ResNet18까지,<br>CNN 코드가 자라는 과정</h1>
+  <div class="lede"><p>32×32 컬러 사진을 10가지 사물로 분류하는 ResNet18을 빈 파일에서 시작해 14단계로 쌓는다.
+완성본은 CIFAR-10 사진 50,000장으로 학습하고, 처음 보는 10,000장으로 정확도를 재고, 학습 곡선과 예측 예시를 그림으로 남긴다.
+앞의 다섯 단계는 부품이다. 사진이 어떤 텐서인지, 합성곱 필터가 사진에서 무엇을 찾는지, 풀링이 특징 맵을 어떻게 점수 10개로 줄이는지를 그림과 숫자로 확인하고, 그 부품을 블록으로 묶어 분류기 하나를 만든다.
+그다음 학습시키고 정확도를 잰 뒤, <strong>층을 더 쌓았더니 오히려 학습이 안 되는 것</strong>을 숫자로 본다.
+입력을 출력에 더하는 지름길 한 줄이 그것을 어떻게 고치는지가 이 시리즈의 중심이다. 마지막 단계에는 완성본을 CPU에서 끝까지 돌린 실제 결과가 있다.</p></div>
+  <div class="cta"><a class="btn" href="01-one-image.html">01단계부터 시작 →</a><span class="kbd-hint">페이지에서 <kbd>←</kbd> <kbd>→</kbd>로 넘길 수 있다</span></div>
+</header>
+
+<section class="growth">
+  <h2>단계별 코드 줄 수</h2>
+  <div class="bars"><a class="bar" href="01-one-image.html" style="--h:15.4%" title="01. 이미지 한 장은 어떤 텐서인가 — 42줄"><span class="fill"></span><span class="lbl">1</span></a><a class="bar" href="02-convolution.html" style="--h:18.7%" title="02. 합성곱 한 층이 하는 일 — 51줄"><span class="fill"></span><span class="lbl">2</span></a><a class="bar" href="03-pooling-and-head.html" style="--h:22.0%" title="03. 특징 맵을 줄여 점수 10개로 — 60줄"><span class="fill"></span><span class="lbl">3</span></a><a class="bar" href="04-conv-block.html" style="--h:29.7%" title="04. 합성곱 두 층을 묶은 블록 — 81줄"><span class="fill"></span><span class="lbl">4</span></a><a class="bar" href="05-stack-into-classifier.html" style="--h:40.7%" title="05. 블록을 쌓아 분류기로 — 111줄"><span class="fill"></span><span class="lbl">5</span></a><a class="bar" href="06-train-one-epoch.html" style="--h:46.9%" title="06. 학습 데이터를 한 바퀴 돌기 — 128줄"><span class="fill"></span><span class="lbl">6</span></a><a class="bar" href="07-evaluate.html" style="--h:51.6%" title="07. 처음 보는 사진으로 정확도 재기 — 141줄"><span class="fill"></span><span class="lbl">7</span></a><a class="bar" href="08-deeper-is-worse.html" style="--h:57.9%" title="08. 깊게 쌓았더니 더 나빠진다 — 158줄"><span class="fill"></span><span class="lbl">8</span></a><a class="bar" href="09-shortcut.html" style="--h:63.4%" title="09. 입력을 출력에 더하는 지름길 — 173줄"><span class="fill"></span><span class="lbl">9</span></a><a class="bar" href="10-shortcut-1x1.html" style="--h:65.6%" title="10. 모양이 바뀌는 곳의 지름길 — 179줄"><span class="fill"></span><span class="lbl">10</span></a><a class="bar" href="11-resnet18.html" style="--h:70.3%" title="11. 이름으로 ResNet18 만들기 — 192줄"><span class="fill"></span><span class="lbl">11</span></a><a class="bar" href="12-save-and-load.html" style="--h:76.2%" title="12. 가중치 저장과 불러오기 — 208줄"><span class="fill"></span><span class="lbl">12</span></a><a class="bar" href="13-plots.html" style="--h:87.5%" title="13. 결과를 그림으로 남기기 — 239줄"><span class="fill"></span><span class="lbl">13</span></a><a class="bar" href="14-main.html" style="--h:100.0%" title="14. main()으로 묶기 — 273줄"><span class="fill"></span><span class="lbl">14</span></a></div>
+  <p class="hint">막대를 누르면 그 단계로 간다.</p>
+</section>
+
+<section class="howto prose">
+  <h2>읽는 법</h2>
+  <ul>
+    <li><b>코드를 직접 칠 필요는 없다.</b> 단계마다 이전 단계와의 diff가 있고, 탭을 바꾸면 그 시점의 파일 전체를 볼 수 있다.</li>
+    <li><b>실행 결과는 진짜다.</b> 각 단계의 <code>demo.py</code>를 그 단계의 코드로 실행한 출력이다. CPU에서 1분 안에 끝나도록 데이터와 반복 횟수를 줄인 단계가 많고, 줄였을 때는 출력에 그렇게 적었다. 오래 걸리는 전체 학습은 미리 돌려 둔 결과를 보여 준다.</li>
+    <li><b>마지막 단계의 코드가 완성본이다.</b> 저장소의 <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/blob/master/ch06_cnn/03_resnet_cifar10.py" target="_blank" rel="noopener"><code>ch06_cnn/03_resnet_cifar10.py</code></a>와 같다.</li>
+  </ul>
+</section>
+
+<section class="part-block"><h2>단계</h2><ol class="cards"><li><a href="01-one-image.html"><span class="num">01</span><span class="t">이미지 한 장은 어떤 텐서인가</span><span class="d">사진 한 장 = (3, 32, 32) 숫자 3,072개</span><span class="lines">42줄</span></a></li><li><a href="02-convolution.html"><span class="num">02</span><span class="t">합성곱 한 층이 하는 일</span><span class="d">작은 필터를 옮겨 가며 곱해서 더한다</span><span class="lines">51줄</span></a></li><li><a href="03-pooling-and-head.html"><span class="num">03</span><span class="t">특징 맵을 줄여 점수 10개로</span><span class="d">풀링으로 줄이고 Linear로 점수를 낸다</span><span class="lines">60줄</span></a></li><li><a href="04-conv-block.html"><span class="num">04</span><span class="t">합성곱 두 층을 묶은 블록</span><span class="d">Conv-BN-ReLU를 두 번, 그것이 블록 하나</span><span class="lines">81줄</span></a></li><li><a href="05-stack-into-classifier.html"><span class="num">05</span><span class="t">블록을 쌓아 분류기로</span><span class="d">사진이 들어가서 점수 10개가 나온다</span><span class="lines">111줄</span></a></li><li><a href="06-train-one-epoch.html"><span class="num">06</span><span class="t">학습 데이터를 한 바퀴 돌기</span><span class="d">손실 → 기울기 → 필터 수정을 배치마다</span><span class="lines">128줄</span></a></li><li><a href="07-evaluate.html"><span class="num">07</span><span class="t">처음 보는 사진으로 정확도 재기</span><span class="d">평가용 사진, eval 모드, 클래스별로</span><span class="lines">141줄</span></a></li><li><a href="08-deeper-is-worse.html"><span class="num">08</span><span class="t">깊게 쌓았더니 더 나빠진다</span><span class="d">34층이 10층보다 학습이 안 된다</span><span class="lines">158줄</span></a></li><li><a href="09-shortcut.html"><span class="num">09</span><span class="t">입력을 출력에 더하는 지름길</span><span class="d">ReLU(F(x) + x), 덧셈 하나</span><span class="lines">173줄</span></a></li><li><a href="10-shortcut-1x1.html"><span class="num">10</span><span class="t">모양이 바뀌는 곳의 지름길</span><span class="d">1×1 합성곱으로 x의 모양을 맞춘다</span><span class="lines">179줄</span></a></li><li><a href="11-resnet18.html"><span class="num">11</span><span class="t">이름으로 ResNet18 만들기</span><span class="d">블록 종류와 개수만 정하면 된다</span><span class="lines">192줄</span></a></li><li><a href="12-save-and-load.html"><span class="num">12</span><span class="t">가중치 저장과 불러오기</span><span class="d">숫자만 저장하고, 같은 구조에 다시 채운다</span><span class="lines">208줄</span></a></li><li><a href="13-plots.html"><span class="num">13</span><span class="t">결과를 그림으로 남기기</span><span class="d">학습 곡선과 예측 예시</span><span class="lines">239줄</span></a></li><li><a href="14-main.html"><span class="num">14</span><span class="t">main()으로 묶기</span><span class="d">조각을 순서대로 부르고, 끝까지 돌린다</span><span class="lines">273줄</span></a></li></ol></section>
+
+<footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/cnn" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
+</main>
+</div>
+</body>
+</html>

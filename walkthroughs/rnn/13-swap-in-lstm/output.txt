@@ -1,0 +1,63 @@
+1) rnn.py 의 VanillaRNN 과 lstm.py 의 LSTM 에서 다른 줄 (주석은 빼고 비교)
+   - class VanillaRNN(nn.Module):
+   + class LSTM(nn.Module):
+   - self.rnn = nn.RNN(input_size, hidden_size, num_layers, batch_first=True)
+   + self.lstm = nn.LSTM(input_size, hidden_size, num_layers, batch_first=True)
+   + c0 = torch.zeros(self.num_layers, x.size(0), self.hidden_size, device=x.device)
+   - out, _hn = self.rnn(x, h0)
+   + out, (_hn, _cn) = self.lstm(x, (h0, c0))
+   → 코드 13줄 가운데 9줄이 같다. 층의 종류, 셀 상태 c0 를 만드는 줄, 그것을 넘기고 받는 줄만 다르다
+
+2) forward 안에서 오가는 텐서의 모양 (2층)
+   넣는 것: x (3, 5, 4), (h0 (2, 3, 8), c0 (2, 3, 8))  ← 상태 두 개를 튜플로
+   받는 것: out (3, 5, 8), (hn (2, 3, 8), cn (2, 3, 8))
+   model(x): (3, 5, 4) → (3, 1)  ← 바깥에서 보면 VanillaRNN 과 같다
+   h0 하나만 넘기면 오류: RuntimeError: For batched 3-D input, hx and cx should also be 3-D but got (2-D, 2-D)
+
+3) 파라미터 수
+   VanillaRNN: 297  = 256 + 41
+   LSTM      : 1065  = 4 × 256 + 41
+
+4) lstm.main() 실행: 완성본 그대로 300 에폭 (두 점선 사이가 main() 이 찍은 것)
+------------------------------------------------------------
+사용 장치: cpu
+학습 x: (200, 5, 4), y: (200, 1)
+테스트 x: (226, 5, 4), y: (226, 1)
+LSTM(
+  (lstm): LSTM(4, 8, num_layers=2, batch_first=True)
+  (fc): Linear(in_features=40, out_features=1, bias=True)
+)
+[에폭   1] 학습 손실: 0.36444
+[에폭  50] 학습 손실: 0.00801
+[에폭 100] 학습 손실: 0.00639
+[에폭 150] 학습 손실: 0.00455
+[에폭 200] 학습 손실: 0.00374
+[에폭 250] 학습 손실: 0.00335
+[에폭 300] 학습 손실: 0.00320
+그림 저장: outputs/ch07/02_lstm_loss.png
+학습 구간  MSE(정규화): 0.00308  RMSE: 18.8 포인트
+테스트 구간  MSE(정규화): 0.04102  RMSE: 68.6 포인트
+그림 저장: outputs/ch07/02_lstm_prediction.png
+------------------------------------------------------------
+[[image:prediction]]
+   같은 시드(42)의 결과        학습 RMSE   테스트 RMSE
+     VanillaRNN (10단계)         17.0        55.2
+     LSTM                        18.8        68.6
+   → LSTM 으로 바꿨는데 테스트 RMSE 가 더 크다. 학습 구간의 오차도 조금 더 크다
+   → 시드 하나의 결과다. 10단계에서 본 대로 시드에 따라 흔들리므로, 14단계에서 시드 10개로 다시 비교한다
+
+5) 11단계의 기억 과제를 LSTM 으로 (미리 돌려 저장해 둔 결과)
+   첫 시점의 값을 마지막 시점에 답하기. 1,500번 갱신, 시드 5개. 값은 테스트 MSE (0 만 찍으면 약 1.0)
+   길이   층                      시드별 테스트 MSE                    0.05 아래
+     10   nn.RNN                  0.000  0.001  0.000  0.000  0.001      5 / 5
+     10   nn.LSTM (기본 초기화)   0.000  0.000  0.000  0.000  0.002      5 / 5
+     10   nn.LSTM (망각 편향 3)   0.000  0.000  0.000  0.000  0.000      5 / 5
+     30   nn.RNN                  0.036  0.361  0.001  1.041  0.371      2 / 5
+     30   nn.LSTM (기본 초기화)   0.992  1.002  1.009  0.397  1.023      0 / 5
+     30   nn.LSTM (망각 편향 3)   0.000  0.000  0.000  0.004  0.000      5 / 5
+     60   nn.RNN                  0.992  1.001  1.009  1.041  1.025      0 / 5
+     60   nn.LSTM (기본 초기화)   0.992  1.002  1.009  1.041  1.023      0 / 5
+     60   nn.LSTM (망각 편향 3)   0.001  0.001  0.000  0.001  0.001      5 / 5
+   → 기본 초기화의 nn.LSTM 은 길이 30 에서 한 시드도 풀지 못한다. RNN(2 / 5)보다도 못하다
+   → 망각 게이트를 열어 두고 시작하면(편향 3) 길이 60 까지 모든 시드가 푼다
+   → 12단계에서 잰 기울기와 같은 순서다. 게이트가 0.5 에서 시작하면 셀 상태도 한 칸마다 절반씩 사라진다

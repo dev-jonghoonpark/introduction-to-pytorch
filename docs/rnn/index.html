@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RNN 한 단계씩 · 파이토치 예제 한 단계씩</title>
+<meta name="description" content="직전 5일의 시가·고가·저가·거래량으로 다음 날 KOSPI 종가를 맞히는 순환 신경망(RNN)을 빈 파일에서 시작해 14단계로 쌓고, 끝에서 LSTM과 GRU로 바꿔 끼운다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+<link rel="stylesheet" href="../style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
+<script defer src="../app.js"></script>
+</head>
+<body>
+<div class="layout">
+<nav class="side">
+  <a class="brand" href="index.html">7장 순환 신경망<br><b>RNN 한 단계씩</b></a>
+  <details class="toc" open><summary>단계 목록</summary><ol><li><a href="01-one-time-series.html"><span class="num">01</span><span>시계열 한 줄 읽기</span></a></li><li><a href="02-windows.html"><span class="num">02</span><span>5일씩 잘라 샘플 만들기</span></a></li><li><a href="03-split-by-time.html"><span class="num">03</span><span>과거로 배우고 미래로 시험하기</span></a></li><li><a href="04-scaling-and-leakage.html"><span class="num">04</span><span>값을 0~1로 맞추되, 미래는 보지 않기</span></a></li><li><a href="05-one-rnn-cell.html"><span class="num">05</span><span>RNN 한 칸을 손으로 계산하기</span></a></li><li><a href="06-unroll-through-time.html"><span class="num">06</span><span>5일을 차례로 읽기: out 과 hn 의 모양</span></a></li><li><a href="07-output-layer.html"><span class="num">07</span><span>은닉 상태 40칸을 종가 1개로</span></a></li><li><a href="08-training-loop.html"><span class="num">08</span><span>학습 루프</span></a></li><li><a href="09-predict-and-rmse.html"><span class="num">09</span><span>본 적 없는 구간에서 재기: RMSE와 그림</span></a></li><li><a href="10-main.html"><span class="num">10</span><span>main()으로 묶기</span></a></li><li><a href="11-vanishing-gradient.html"><span class="num">11</span><span>RNN의 한계: 먼 과거의 기울기가 사라진다</span></a></li><li><a href="12-lstm-cell.html"><span class="num">12</span><span>LSTM 한 칸을 손으로 계산하기</span></a></li><li><a href="13-swap-in-lstm.html"><span class="num">13</span><span>LSTM으로 바꿔 끼우기</span></a></li><li><a href="14-gru-and-comparison.html"><span class="num">14</span><span>GRU까지 끼우고 세 모델 비교하기</span></a></li></ol>
+  <div class="part"><a href="../index.html">← 다른 예제 보기</a></div></details>
+</nav>
+<main data-next="01-one-time-series.html">
+<header class="hero">
+  <div class="kicker">7장 순환 신경망</div>
+  <h1>지난 5일로 내일의 종가를,<br>RNN 코드가 자라는 과정</h1>
+  <div class="lede"><p>직전 5일의 시가·고가·저가·거래량으로 다음 날 KOSPI 종가를 맞히는 순환 신경망(RNN)을 빈 파일에서 시작해 14단계로 쌓고, 끝에서 LSTM과 GRU로 바꿔 끼운다.</p>
+<p>완성본은 파일 네 개다. <code>_common.py</code>가 데이터를 읽어 5일짜리 조각으로 자르고, 학습하고, 지수 포인트로 오차를 재고, 그림을 그린다. <code>rnn.py</code>, <code>lstm.py</code>, <code>gru.py</code>는 모델과 <code>main()</code>만 갖는다.</p>
+<p>순서는 이렇다. 표 한 장을 읽어 (샘플, 길이, 특징) 텐서로 자르고, 미래의 정보가 새지 않게 나누고 눈금을 맞춘다. 그다음 RNN의 한 칸을 손으로 계산해 <code>nn.RNN</code>과 맞춰 보고, 시점을 따라 펼쳐 <code>out</code>과 <code>hn</code>의 모양을 하나씩 확인한다. 출력층, 학습, 평가를 붙여 완성본을 끝까지 돌린다. 마지막으로 긴 시퀀스에서 기울기가 줄어드는 것을 숫자로 재고, LSTM의 한 칸을 손으로 계산한 뒤 모델을 바꿔 끼워 비교한다.</p>
+<p>모든 수치는 줄이지 않은 학습의 결과다. 모델이 작아서 완성본의 300 에폭이 CPU에서 몇 초면 끝난다. 미리 말해 둔다. <strong>이 데이터에서는 LSTM이 RNN보다 낫지 않다.</strong> 시드 10개로 돌린 테스트 RMSE 평균은 RNN이 가장 낮고 LSTM이 가장 높으며, 세 모델 모두 "오늘 종가는 어제와 같다"고 찍는 것보다 나쁘다. 왜 그런지, 그리고 LSTM의 구조가 실제로 도움이 되는 조건은 무엇인지를 마지막 네 단계에서 따로 실험해 확인한다.</p></div>
+  <div class="cta"><a class="btn" href="01-one-time-series.html">01단계부터 시작 →</a><span class="kbd-hint">페이지에서 <kbd>←</kbd> <kbd>→</kbd>로 넘길 수 있다</span></div>
+</header>
+
+<section class="growth">
+  <h2>단계별 코드 줄 수</h2>
+  <div class="bars"><a class="bar" href="01-one-time-series.html" style="--h:6.0%" title="01. 시계열 한 줄 읽기 — 24줄"><span class="fill"></span><span class="lbl">1</span></a><a class="bar" href="02-windows.html" style="--h:9.7%" title="02. 5일씩 잘라 샘플 만들기 — 39줄"><span class="fill"></span><span class="lbl">2</span></a><a class="bar" href="03-split-by-time.html" style="--h:16.7%" title="03. 과거로 배우고 미래로 시험하기 — 67줄"><span class="fill"></span><span class="lbl">3</span></a><a class="bar" href="04-scaling-and-leakage.html" style="--h:19.7%" title="04. 값을 0~1로 맞추되, 미래는 보지 않기 — 79줄"><span class="fill"></span><span class="lbl">4</span></a><a class="bar" href="05-one-rnn-cell.html" style="--h:25.7%" title="05. RNN 한 칸을 손으로 계산하기 — 103줄"><span class="fill"></span><span class="lbl">5</span></a><a class="bar" href="06-unroll-through-time.html" style="--h:28.9%" title="06. 5일을 차례로 읽기: out 과 hn 의 모양 — 116줄"><span class="fill"></span><span class="lbl">6</span></a><a class="bar" href="07-output-layer.html" style="--h:30.2%" title="07. 은닉 상태 40칸을 종가 1개로 — 121줄"><span class="fill"></span><span class="lbl">7</span></a><a class="bar" href="08-training-loop.html" style="--h:43.4%" title="08. 학습 루프 — 174줄"><span class="fill"></span><span class="lbl">8</span></a><a class="bar" href="09-predict-and-rmse.html" style="--h:54.6%" title="09. 본 적 없는 구간에서 재기: RMSE와 그림 — 219줄"><span class="fill"></span><span class="lbl">9</span></a><a class="bar" href="10-main.html" style="--h:63.6%" title="10. main()으로 묶기 — 255줄"><span class="fill"></span><span class="lbl">10</span></a><a class="bar" href="11-vanishing-gradient.html" style="--h:63.6%" title="11. RNN의 한계: 먼 과거의 기울기가 사라진다 — 255줄"><span class="fill"></span><span class="lbl">11</span></a><a class="bar" href="12-lstm-cell.html" style="--h:69.8%" title="12. LSTM 한 칸을 손으로 계산하기 — 280줄"><span class="fill"></span><span class="lbl">12</span></a><a class="bar" href="13-swap-in-lstm.html" style="--h:82.0%" title="13. LSTM으로 바꿔 끼우기 — 329줄"><span class="fill"></span><span class="lbl">13</span></a><a class="bar" href="14-gru-and-comparison.html" style="--h:100.0%" title="14. GRU까지 끼우고 세 모델 비교하기 — 401줄"><span class="fill"></span><span class="lbl">14</span></a></div>
+  <p class="hint">막대를 누르면 그 단계로 간다.</p>
+</section>
+
+<section class="howto prose">
+  <h2>읽는 법</h2>
+  <ul>
+    <li><b>코드를 직접 칠 필요는 없다.</b> 단계마다 이전 단계와의 diff가 있고, 탭을 바꾸면 그 시점의 파일 전체를 볼 수 있다.</li>
+    <li><b>실행 결과는 진짜다.</b> 각 단계의 <code>demo.py</code>를 그 단계의 코드로 실행한 출력이다. CPU에서 1분 안에 끝나도록 데이터와 반복 횟수를 줄인 단계가 많고, 줄였을 때는 출력에 그렇게 적었다. 오래 걸리는 전체 학습은 미리 돌려 둔 결과를 보여 준다.</li>
+    <li><b>마지막 단계의 코드가 완성본이다.</b> 저장소의 <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/blob/master/ch07_rnn/_common.py" target="_blank" rel="noopener"><code>ch07_rnn/_common.py</code></a> · <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/blob/master/ch07_rnn/01_vanilla_rnn.py" target="_blank" rel="noopener"><code>ch07_rnn/01_vanilla_rnn.py</code></a> · <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/blob/master/ch07_rnn/02_lstm.py" target="_blank" rel="noopener"><code>ch07_rnn/02_lstm.py</code></a> · <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/blob/master/ch07_rnn/03_gru.py" target="_blank" rel="noopener"><code>ch07_rnn/03_gru.py</code></a>와 같다.</li>
+  </ul>
+</section>
+
+<section class="part-block"><h2>단계</h2><ol class="cards"><li><a href="01-one-time-series.html"><span class="num">01</span><span class="t">시계열 한 줄 읽기</span><span class="d">431일의 표에서 x 와 y 를 꺼낸다</span><span class="lines">24줄</span></a></li><li><a href="02-windows.html"><span class="num">02</span><span class="t">5일씩 잘라 샘플 만들기</span><span class="d">(431, 4) 가 (426, 5, 4) 가 된다</span><span class="lines">39줄</span></a></li><li><a href="03-split-by-time.html"><span class="num">03</span><span class="t">과거로 배우고 미래로 시험하기</span><span class="d">앞 200개는 학습, 뒤 226개는 테스트</span><span class="lines">67줄</span></a></li><li><a href="04-scaling-and-leakage.html"><span class="num">04</span><span class="t">값을 0~1로 맞추되, 미래는 보지 않기</span><span class="d">스케일러는 학습 구간으로만 fit 한다</span><span class="lines">79줄</span></a></li><li><a href="05-one-rnn-cell.html"><span class="num">05</span><span class="t">RNN 한 칸을 손으로 계산하기</span><span class="d">오늘의 입력과 어제까지의 요약을 섞는다</span><span class="lines">103줄</span></a></li><li><a href="06-unroll-through-time.html"><span class="num">06</span><span class="t">5일을 차례로 읽기: out 과 hn 의 모양</span><span class="d">out 은 [배치, 길이, 은닉], hn 은 [층 수, 배치, 은닉]</span><span class="lines">116줄</span></a></li><li><a href="07-output-layer.html"><span class="num">07</span><span class="t">은닉 상태 40칸을 종가 1개로</span><span class="d">한 줄로 펴서 nn.Linear 에 넣는다</span><span class="lines">121줄</span></a></li><li><a href="08-training-loop.html"><span class="num">08</span><span class="t">학습 루프</span><span class="d">손실 0.099 가 0.0026 으로 줄어든다</span><span class="lines">174줄</span></a></li><li><a href="09-predict-and-rmse.html"><span class="num">09</span><span class="t">본 적 없는 구간에서 재기: RMSE와 그림</span><span class="d">학습 구간 17.0, 테스트 구간 55.2 포인트</span><span class="lines">219줄</span></a></li><li><a href="10-main.html"><span class="num">10</span><span class="t">main()으로 묶기</span><span class="d">완성본을 그대로 돌린 결과</span><span class="lines">255줄</span></a></li><li><a href="11-vanishing-gradient.html"><span class="num">11</span><span class="t">RNN의 한계: 먼 과거의 기울기가 사라진다</span><span class="d">20칸 앞의 기울기는 100만분의 1</span><span class="lines">255줄</span></a></li><li><a href="12-lstm-cell.html"><span class="num">12</span><span class="t">LSTM 한 칸을 손으로 계산하기</span><span class="d">셀 상태와 게이트 셋</span><span class="lines">280줄</span></a></li><li><a href="13-swap-in-lstm.html"><span class="num">13</span><span class="t">LSTM으로 바꿔 끼우기</span><span class="d">달라지는 것은 (h0, c0) 튜플뿐이다</span><span class="lines">329줄</span></a></li><li><a href="14-gru-and-comparison.html"><span class="num">14</span><span class="t">GRU까지 끼우고 세 모델 비교하기</span><span class="d">RNN과 GRU는 비슷하고 LSTM이 가장 나쁘다</span><span class="lines">401줄</span></a></li></ol></section>
+
+<footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/rnn" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
+</main>
+</div>
+</body>
+</html>

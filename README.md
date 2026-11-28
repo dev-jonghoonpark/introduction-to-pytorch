@@ -44,10 +44,12 @@ QUICK=1 uv run python ch06_cnn/03_resnet_cifar10.py
 
 ## 단계별 해설
 
-규모가 큰 예제는 완성된 코드를 한 번에 읽기 어렵다. 다섯 개는 **빈 파일에서 시작해 한 번에 한 가지씩 더해 가며 완성본에 도달하는** 순서로 다시 풀었다. 단계마다 이전 단계와의 diff, 그 단계의 코드를 실제로 돌린 출력을 함께 보여 준다. 마지막 단계의 코드는 이 저장소의 예제 스크립트와 같다(빌드할 때 검사한다).
+완성된 코드는 한 번에 읽기 어렵다. 일곱 개는 **빈 파일에서 시작해 한 번에 한 가지씩 더해 가며 완성본에 도달하는** 순서로 다시 풀었다. 단계마다 이전 단계와의 diff, 그 단계의 코드를 실제로 돌린 출력을 함께 보여 준다. 마지막 단계의 코드는 이 저장소의 예제 스크립트와 같다(빌드할 때 검사한다).
 
 | 시리즈 | 완성본 |
 | --- | --- |
+| [CNN](https://dev-jonghoonpark.github.io/introduction-to-pytorch/cnn/) | `ch06_cnn/03_resnet_cifar10.py` |
+| [RNN](https://dev-jonghoonpark.github.io/introduction-to-pytorch/rnn/) | `ch07_rnn/_common.py`, `01_vanilla_rnn.py`, `02_lstm.py`, `03_gru.py` |
 | [GAN](https://dev-jonghoonpark.github.io/introduction-to-pytorch/gan/) | `ch08_unsupervised/05_gan.py` |
 | [깊은 K-평균](https://dev-jonghoonpark.github.io/introduction-to-pytorch/deep-kmeans/) | `ch08_unsupervised/08_deep_kmeans.py` |
 | [의사 라벨링](https://dev-jonghoonpark.github.io/introduction-to-pytorch/pseudo-labeling/) | `ch09_improvement/09_pseudo_labeling.py` |
@@ -72,6 +74,7 @@ uv run python site/build.py               # walkthroughs/ → docs/
 
 교재 코드에서 동작이 의도와 달랐던 곳은 고쳤다. 주요한 것만 적는다.
 
+- **6장 ResNet**: CPU에서 끝까지 돌릴 수 있게 채널 폭을 64에서 32로 줄였다. 10에폭(약 98분)에 평가 정확도 81.5%가 나온다.
 - **7장 시계열**: 스케일러를 전체 데이터에 맞추던 것(데이터 누수)을 학습 구간에만 맞추도록 고쳤다.
 - **8장 GAN**: 배치마다 생성자를 두 번 호출하던 것을 한 번으로 줄였다. 판별자는 로짓을 내고 `BCEWithLogitsLoss`를 쓴다.
 - **8장 DCGAN**: 교재 구조(배치 정규화 없음, 301에폭)는 20에폭을 돌려도 회색 화면에서 벗어나지 못했다. DCGAN 논문의 설정대로 배치 정규화를 넣고 Adam의 β1을 0.5로 낮췄으며, 채널 수를 줄여 CPU에서 5에폭(약 30분)에 옷 모양이 나오게 했다.

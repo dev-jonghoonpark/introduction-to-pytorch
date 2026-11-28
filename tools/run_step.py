@@ -48,7 +48,12 @@ if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     series, arg = sys.argv[1], sys.argv[2]
-    steps = sorted(p for p in (ROOT / "walkthroughs" / series).iterdir() if p.is_dir())
+    # 단계 폴더는 "NN-이름" 꼴이다. full_run 처럼 미리 돌린 결과를 두는 폴더는 건너뛴다
+    steps = sorted(
+        p
+        for p in (ROOT / "walkthroughs" / series).iterdir()
+        if p.is_dir() and p.name[:2].isdigit() and p.name[2:3] == "-"
+    )
     for s in steps:
         if arg == "all" or s.name.startswith(arg.zfill(2)):
             run(s)

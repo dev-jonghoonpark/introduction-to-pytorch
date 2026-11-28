@@ -4,8 +4,7 @@ RNN / LSTM / GRU 예제는 모델만 다르고 나머지가 같아서 여기에 
 직접 실행하는 파일이 아니다.
 """
 
-from __future__ import annotations
-
+# %%
 from dataclasses import dataclass
 
 import matplotlib.pyplot as plt
@@ -18,22 +17,20 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from ptintro import DATA_DIR, save_fig
 
-CHAPTER = "ch07"
+CHAPTER = "ch07"  # 그림을 outputs/ch07/ 에 저장한다
+
 FEATURES = ["Open", "High", "Low", "Volume"]  # 입력: 시가, 고가, 저가, 거래량
 TARGET = "Close"  # 정답: 종가
 
 
-@dataclass
-class KospiData:
-    x_train: torch.Tensor  # [학습 샘플 수, 시퀀스 길이, 특징 수]
-    y_train: torch.Tensor  # [학습 샘플 수, 1]
-    x_test: torch.Tensor
-    y_test: torch.Tensor
-    y_scaler: MinMaxScaler  # 예측값을 원래 지수 단위로 되돌릴 때 쓴다
-
-    @property
-    def input_size(self) -> int:
-        return self.x_train.size(2)
+# %%
+# 데이터
+def read_kospi() -> tuple[np.ndarray, np.ndarray]:
+    """kospi.csv를 읽어 날짜순의 입력 x [날 수, 특징 수] 와 정답 y [날 수, 1] 을 돌려준다."""
+    df = pd.read_csv(DATA_DIR / "kospi.csv")
+    x = df[FEATURES].to_numpy(dtype=np.float64)
+    y = df[[TARGET]].to_numpy(dtype=np.float64)
+    return x, y
 
 
 def make_windows(x: np.ndarray, y: np.ndarray, sequence_length: int):
@@ -50,15 +47,26 @@ def make_windows(x: np.ndarray, y: np.ndarray, sequence_length: int):
     )
 
 
-def load_kospi(sequence_length: int = 5, n_train: int = 200) -> KospiData:
-    """kospi.csv를 읽어 0~1로 정규화하고, 윈도로 자른 뒤 앞쪽 ``n_train`` 개를 학습용으로 나눈다."""
-    df = pd.read_csv(DATA_DIR / "kospi.csv")
-    x = df[FEATURES].to_numpy(dtype=np.float64)
-    y = df[[TARGET]].to_numpy(dtype=np.float64)
+@dataclass
+class KospiData:
+    x_train: torch.Tensor  # [학습 샘플 수, 시퀀스 길이, 특징 수]
+    y_train: torch.Tensor  # [학습 샘플 수, 1]
+    x_test: torch.Tensor
+    y_test: torch.Tensor
+    y_scaler: MinMaxScaler  # 예측값을 원래 지수 단위로 되돌릴 때 쓴다
 
-    # 스케일러는 학습 구간의 날짜로만 fit 한다(교재는 전체 데이터로 fit 해서 테스트 구간의
-    # 최댓값·최솟값이 학습에 새어 들어간다). 학습 샘플 n_train 개가 쓰는 날짜는 앞의
-    # n_train + sequence_length 일이다. 그래서 테스트 구간 값은 0~1을 벗어날 수 있다.
+    @property
+    def input_size(self) -> int:
+        return self.x_train.size(2)
+
+
+def load_kospi(sequence_length: int = 5, n_train: int = 200) -> KospiData:
+    """kospi.csv를 윈도로 자르고, 시간 순서대로 앞쪽 ``n_train`` 개는 학습용, 나머지는 테스트용으로 나눈다."""
+    x, y = read_kospi()
+
+    # 값을 0~1로 맞춘다. 스케일러는 학습 구간의 날짜로만 fit 한다(교재는 전체 데이터로 fit 해서
+    # 테스트 구간의 최댓값·최솟값이 학습에 새어 들어간다). 학습 샘플 n_train 개가 쓰는 날짜는
+    # 앞의 n_train + sequence_length 일이다. 그래서 테스트 구간 값은 0~1을 벗어날 수 있다.
     n_train_rows = n_train + sequence_length
     x_scaler = MinMaxScaler().fit(x[:n_train_rows])
     y_scaler = MinMaxScaler().fit(y[:n_train_rows])
@@ -76,6 +84,8 @@ def load_kospi(sequence_length: int = 5, n_train: int = 200) -> KospiData:
     )
 
 
+# %%
+# 학습
 def train(
     model: nn.Module,
     data: KospiData,
@@ -111,6 +121,19 @@ def train(
     return losses
 
 
+def plot_loss(losses: list[float], name: str) -> None:
+    """에폭별 학습 손실을 그린다. 뒤쪽의 작은 변화가 보이게 세로축은 로그 눈금이다."""
+    plt.figure(figsize=(8, 4))
+    plt.plot(losses)
+    plt.xlabel("epoch")
+    plt.ylabel("train MSE")
+    plt.yscale("log")
+    plt.title(f"{name}: training loss")
+    save_fig(CHAPTER, f"{name}_loss")
+
+
+# %%
+# 평가
 @torch.no_grad()
 def predict(model: nn.Module, x: torch.Tensor, device: torch.device) -> torch.Tensor:
     """정규화된 스케일의 예측값을 CPU 텐서 [샘플 수, 1] 로 돌려준다."""
@@ -135,16 +158,6 @@ def evaluate(model: nn.Module, data: KospiData, device: torch.device) -> dict[st
         result[name] = pred_point.ravel()
         result[name + "_정답"] = true_point.ravel()
     return result
-
-
-def plot_loss(losses: list[float], name: str) -> None:
-    plt.figure(figsize=(8, 4))
-    plt.plot(losses)
-    plt.xlabel("epoch")
-    plt.ylabel("train MSE")
-    plt.yscale("log")
-    plt.title(f"{name}: training loss")
-    save_fig(CHAPTER, f"{name}_loss")
 
 
 def plot_prediction(result: dict[str, np.ndarray], name: str) -> None:

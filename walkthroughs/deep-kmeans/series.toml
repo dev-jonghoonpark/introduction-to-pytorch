@@ -1,7 +1,7 @@
 title = "깊은 K-평균 한 단계씩"
 kicker = "8.6 깊은 K-평균 알고리즘"
 headline = "오토인코더와 군집 중심을<br>함께 학습하기까지"
-order = 2
+order = 4
 lede = """
 라벨 없는 MNIST 숫자 그림을 10개 군집으로 묶는 깊은 K-평균(Deep K-Means)을 빈 파일에서 시작해 12단계로 쌓는다.
 
