@@ -49,4 +49,30 @@ print("[[image:samples]]")
 print(
     f"   → {len(loader) * epochs(30, quick=2)}번 갱신으로는 아직 잡음이다. 처음부터 끝까지 오류 없이 이어진다는 것만 확인했다"
 )
-print("   → 옷 모양이 나오는 과정은 8단계(960번 갱신)의 그림을 보면 된다")
+print()
+
+print(
+    "4) QUICK 없이 완성본을 그대로 돌린 결과 (60,000장 × 30에폭 = 18,000번 갱신, 미리 돌려 저장해 둔 것)"
+)
+full_run = Path(__file__).resolve().parent.parent / "full_run"
+print("-" * 60)
+print((full_run / "log.txt").read_text().rstrip())
+print("-" * 60)
+print("   같은 잡음 64개로 에폭마다 만든 그림 (GIF에서 여섯 장을 뽑았다)")
+shutil.copy(full_run / "frames.png", image_dir / "full-frames.png")
+print("[[image:full-frames]]")
+print(
+    "   → 1에폭은 잡음, 2~5에폭은 윗옷 한 종류뿐이다. 10에폭부터 바지와 신발이 섞이고 30에폭에는 종류가 고르게 나온다"
+)
+print("   학습에 쓰지 않은 새 잡음 64개로 만든 그림 (05_gan_samples.png)")
+shutil.copy(full_run / "samples.png", image_dir / "full-samples.png")
+print("[[image:full-samples]]")
+print(
+    "   → 티셔츠, 긴소매, 바지, 원피스, 신발을 알아볼 수 있다. 윤곽은 맞지만 점이 흩어져 있고 흐릿하다"
+)
+print("   두 손실의 변화 (05_gan_loss.png)")
+shutil.copy(full_run / "loss.png", image_dir / "full-loss.png")
+print("[[image:full-loss]]")
+print(
+    "   → 생성자 손실은 3.79에서 1.43으로 내려가고 판별자 손실은 0.70에서 0.93으로 올라간다. 판별자가 점점 덜 확신한다"
+)
