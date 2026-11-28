@@ -2,7 +2,11 @@
 
 Vanilla GAN의 완전 연결층을 합성곱 층으로 바꾼 GAN이다.
 생성자는 전치 합성곱으로 노이즈를 28x28 이미지로 키우고, 판별자는 합성곱으로 이미지를 줄여 판별한다.
-학습 루프는 05_gan.py와 같고 모델 구조만 다르다.
+학습 루프는 05_gan.py와 같고 모델 구조와 옵티마이저 설정만 다르다.
+
+교재의 구조(배치 정규화 없음, 판별자 드롭아웃 0.5, 301 에폭)는 학습이 매우 느려서
+20 에폭을 돌려도 회색 화면에서 벗어나지 못했다. 여기서는 DCGAN 논문의 권장 설정을 따라
+배치 정규화를 넣고 Adam의 beta1을 0.5로 낮췄다. 채널 수도 줄여 CPU에서 돌릴 수 있게 했다.
 
 실행: uv run python ch08_unsupervised/06_dcgan.py
 """
@@ -42,13 +46,13 @@ class Generator(nn.Module):
         super().__init__()
         self.net = nn.Sequential(
             nn.Unflatten(1, (LATENT_SIZE, 1, 1)),  # (배치, 128) → (배치, 128, 1, 1)
-            nn.ConvTranspose2d(LATENT_SIZE, 256, 3, 1, bias=False),  # 1 → 3
+            nn.ConvTranspose2d(LATENT_SIZE, 128, 7, 1, bias=False),  # 1 → 7
+            nn.BatchNorm2d(128),  # 층마다 값의 크기를 맞춰 학습 초반에 기울기가 잘 흐르게 한다
             nn.ReLU(),
-            nn.ConvTranspose2d(256, 128, 3, 2, bias=False),  # 3 → 7
+            nn.ConvTranspose2d(128, 64, 4, 2, 1, bias=False),  # 7 → 14
+            nn.BatchNorm2d(64),
             nn.ReLU(),
-            nn.ConvTranspose2d(128, 64, 3, 2, bias=False),  # 7 → 15
-            nn.ReLU(),
-            nn.ConvTranspose2d(64, 1, 2, 2, 1, bias=False),  # 15 → 28
+            nn.ConvTranspose2d(64, 1, 4, 2, 1, bias=False),  # 14 → 28
             nn.Tanh(),
         )
 
@@ -62,16 +66,12 @@ class Discriminator(nn.Module):
     def __init__(self):
         super().__init__()
         self.net = nn.Sequential(
-            nn.Conv2d(1, 128, 3, 2, 1, bias=False),  # 28 → 14
+            nn.Conv2d(1, 64, 4, 2, 1, bias=False),  # 28 → 14
             nn.LeakyReLU(0.2),
-            nn.Dropout(0.5),
-            nn.Conv2d(128, 256, 3, 2, 1, bias=False),  # 14 → 7
+            nn.Conv2d(64, 128, 4, 2, 1, bias=False),  # 14 → 7
+            nn.BatchNorm2d(128),
             nn.LeakyReLU(0.2),
-            nn.Dropout(0.5),
-            nn.Conv2d(256, 256, 3, 2, 1, bias=False),  # 7 → 4
-            nn.LeakyReLU(0.2),
-            nn.Dropout(0.5),
-            nn.Conv2d(256, 1, 3, 2, bias=False),  # 4 → 1
+            nn.Conv2d(128, 1, 7, bias=False),  # 7 → 1
             nn.Flatten(),  # (배치, 1, 1, 1) → (배치, 1)
         )
 
@@ -87,8 +87,9 @@ with torch.inference_mode():
     print(f"생성자 출력: {tuple(generator(z).shape)}", end=" | ")
     print(f"판별자 출력: {tuple(discriminator(generator(z)).shape)}")
 
-g_optim = torch.optim.Adam(generator.parameters(), lr=2e-4)
-d_optim = torch.optim.Adam(discriminator.parameters(), lr=2e-4)
+# beta1을 기본값 0.9에서 0.5로 낮춘다. 상대가 계속 바뀌는 GAN에서는 지난 기울기를 덜 믿는 편이 안정적이다
+g_optim = torch.optim.Adam(generator.parameters(), lr=2e-4, betas=(0.5, 0.999))
+d_optim = torch.optim.Adam(discriminator.parameters(), lr=2e-4, betas=(0.5, 0.999))
 # 판별자가 로짓을 내보내므로 Sigmoid가 포함된 손실 함수를 쓴다
 criterion = nn.BCEWithLogitsLoss()
 
@@ -103,8 +104,8 @@ def to_grid(images: torch.Tensor):
 fixed_noise = torch.randn(64, LATENT_SIZE, device=device)
 frames, g_losses, d_losses = [], [], []
 
-# 교재는 301 에폭. 여기서는 시간을 줄이려고 20 에폭만 돈다
-num_epochs = epochs(20, quick=2)
+# 교재는 301 에폭. 배치 정규화를 넣은 이 구조는 5 에폭이면 옷 모양이 뚜렷하다
+num_epochs = epochs(5, quick=2)
 for epoch in range(1, num_epochs + 1):
     generator.train()
     discriminator.train()
@@ -143,9 +144,8 @@ for epoch in range(1, num_epochs + 1):
     with torch.inference_mode():
         frames.append(to_grid(generator(fixed_noise)))
 
-    if epoch == 1 or epoch % 5 == 0 or epoch == num_epochs:
-        print(f"[{epoch:3d}/{num_epochs}] 생성자 손실 {g_losses[-1]:.3f} | ", end="")
-        print(f"판별자 손실 {d_losses[-1]:.3f}")
+    print(f"[{epoch:3d}/{num_epochs}] 생성자 손실 {g_losses[-1]:.3f} | ", end="")
+    print(f"판별자 손실 {d_losses[-1]:.3f}", flush=True)
 
 # %%
 # 가중치 저장

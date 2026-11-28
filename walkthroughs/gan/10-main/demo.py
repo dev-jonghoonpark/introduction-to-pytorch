@@ -76,3 +76,25 @@ print("[[image:full-loss]]")
 print(
     "   → 생성자 손실은 3.79에서 1.43으로 내려가고 판별자 손실은 0.70에서 0.93으로 올라간다. 판별자가 점점 덜 확신한다"
 )
+print()
+
+print("5) 더 오래 돌리면, 그리고 합성곱으로 바꾸면 (모두 미리 돌려 저장해 둔 것)")
+print("   교재와 같은 151에폭(90,600번 갱신, CPU 44분)의 기록. 10에폭마다 한 줄")
+print("-" * 60)
+print((full_run.parent / "full_run_151" / "log.txt").read_text().rstrip())
+print("-" * 60)
+shutil.copy(full_run.parent / "full_run_151" / "frames.png", image_dir / "long-frames.png")
+print("[[image:long-frames]]")
+print(
+    "   → 30에폭 이후로는 부츠와 가방처럼 종류가 늘고 윤곽이 또렷해진다. 흩어진 점은 151에폭에도 남는다"
+)
+print()
+print("   같은 데이터로 학습한 DCGAN(06_dcgan.py) 5에폭(3,000번 갱신, CPU 31분)의 기록")
+print("-" * 60)
+print((full_run.parent / "full_run_dcgan" / "log.txt").read_text().rstrip())
+print("-" * 60)
+print("   새 잡음 64개로 만든 그림 세 가지를 나란히 놓았다")
+shutil.copy(full_run / "compare.png", image_dir / "compare.png")
+print("[[image:compare]]")
+print("   → Vanilla GAN은 5배 더 돌려도 점이 튄다. DCGAN은 갱신 횟수가 30분의 1인데 면이 매끈하다")
+print("   → DCGAN도 완벽하지는 않다. 모양이 뭉개진 그림이 섞여 있다")
