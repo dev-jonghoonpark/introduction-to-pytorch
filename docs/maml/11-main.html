@@ -35,7 +35,7 @@
 <li><code>set_seed(3)</code> 뒤에 과제 하나(a = 3, b = π/2)를 정해 <code>plot_adaptation</code> 으로 적응 전후의 곡선을 그린다.</li>
 </ol>
 </li>
-<li><strong><code>if __name__ == "__main__":</code></strong>: 파일을 직접 실행할 때만 <code>main()</code> 을 부른다. demo들이 <code>from maml import ...</code> 를 해도 학습이 시작되지 않은 것이 이 덕분이다.</li>
+<li><strong><code>if __name__ == "__main__":</code></strong>: 파일을 직접 실행할 때만 <code>main()</code> 을 부른다. 이 줄 덕분에 demo들이 <code>from maml import ...</code> 를 해도 학습이 시작되지 않았다.</li>
 <li><strong>import</strong>: <code>ptintro</code> 줄에 <code>set_seed</code> 가 더해진다. 파이썬, NumPy, 파이토치의 난수 시드를 한 번에 고정한다.</li>
 </ul>
 <p>이 단계의 <code>maml.py</code> 는 저장소의 <code>ch11_meta_learning/01_maml_regression.py</code> 와 한 글자도 다르지 않다.</p>
@@ -96,7 +96,7 @@ MAML          2.325    0.631    0.400    0.344
 </tr>
 </tbody>
 </table>
-<p>MAML로 학습한 초깃값은 점 5개로 한 걸음 가면 오차가 2.325 에서 0.631 이 된다. 10걸음이면 0.344 다. 무작위 초깃값은 3.358 에서 시작해 10걸음 뒤 3.769 다. 9단계에서 1,500번만 학습했을 때는 한 걸음 뒤가 0.879 였다. 학습을 더 하면 같은 한 걸음의 효과가 더 커진다. 0걸음의 2.325 는 9단계에서 계산한 "과제를 모르고 낼 수 있는 가장 좋은 답"의 2.424 와 비슷한 크기다(과제 표본이 달라 그대로 비교할 수는 없다).</p></article>
+<p>MAML로 학습한 초깃값은 점 5개로 한 걸음 가면 오차가 2.325 에서 0.631 이 된다. 10걸음이면 0.344 다. 무작위 초깃값은 3.358 에서 시작해 10걸음 뒤 3.769 다. 9단계에서 1,500번만 학습했을 때는 한 걸음 뒤가 0.879 였다. 학습을 더 하면 같은 한 걸음의 효과가 더 커진다. 9단계에서 계산한 "과제를 모르고 낼 수 있는 가장 좋은 답"은 2.424 였다. 0걸음의 2.325 는 이와 비슷한 크기다(과제 표본이 달라 그대로 비교할 수는 없다).</p></article>
 
 <section class="block">
   <div class="block-head">

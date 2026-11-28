@@ -8,7 +8,7 @@
 
 이번 단계에서 추가되는 것:
 
-- **`train_one_epoch(model, loader, criterion, optimizer, device)`**: 로더의 모든 배치에 대해 `zero_grad → 손실 계산 → backward → step`을 하고, 배치 손실의 평균을 돌려준다.
+- **`train_one_epoch(model, loader, criterion, optimizer, device)`**: 로더의 배치마다 `zero_grad → 손실 계산 → backward → step`을 하고, 배치 손실의 평균을 돌려준다.
 - **`model.train()`**: 모델을 학습 모드로 둔다. 배치 정규화가 지금 들어온 배치의 평균과 분산으로 계산하게 하는 스위치다. 반대 모드는 7단계에 나온다.
 - **`criterion`, `optimizer`**: 손실 함수와 옵티마이저는 밖에서 만들어 넘긴다. demo는 `nn.CrossEntropyLoss()`와 `Adam(lr=1e-3)`을 쓴다. 8단계에서 이 둘을 만드는 코드가 파일에 들어온다.
 
@@ -37,4 +37,4 @@ Adam은 기울기의 크기를 파라미터마다 정규화해서, 첫 걸음에
 
 ### `running_loss / len(loader)`
 
-배치 손실을 모두 더해 배치 수로 나눈 값이다. 에폭 초반의 배치는 아직 덜 배운 모델로 잰 손실이라, 이 평균은 에폭이 끝난 시점의 모델보다 조금 나쁘게 나온다.
+배치 손실을 모두 더해 배치 수로 나눈 값이다. 에폭 초반의 배치는 아직 덜 배운 모델로 잰 손실이라 이 평균은 에폭이 끝난 시점의 모델보다 조금 나쁘게 나온다.

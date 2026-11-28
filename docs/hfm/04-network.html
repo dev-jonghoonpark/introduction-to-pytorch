@@ -33,7 +33,7 @@
 <li><strong><code>_linear</code></strong>: <code>nn.Linear</code> 하나를 만들어 초기화하고 가중치 정규화(weight normalization)를 씌운다.</li>
 <li><strong><code>PINN</code></strong>: 위 층들을 <code>nn.Sequential</code> 로 이은 MLP. 층 사이의 활성 함수는 <code>nn.SiLU</code> 다. <code>forward</code> 는 입력을 <code>(txy - mean) / std</code> 로 정규화한 뒤 통과시킨다.</li>
 </ul>
-<p>PINN 은 Physics-Informed Neural Network, 물리 정보 신경망의 줄임말이다. 이름과 달리 이 클래스 안에는 물리가 없다. 평범한 MLP 다. 물리는 손실 쪽에 들어간다(8, 10단계).</p>
+<p>PINN 은 Physics-Informed Neural Network, 물리 정보 신경망의 줄임말이다. 이름과 달리 이 클래스 안에는 물리가 없고 평범한 MLP 다. 물리는 손실 쪽에 들어간다(8, 10단계).</p>
 <p><code>mean</code> 과 <code>std</code> 는 <code>register_buffer</code> 로 등록한다. buffer 는 "학습되지는 않지만 모델의 일부로 저장되는 텐서"다.</p>
 <h2>실행 결과에서 볼 것</h2>
 <ul>
@@ -107,7 +107,7 @@
 <h3>입력을 정규화하는 이유</h3>
 <p>t 는 0~15, y 는 −2.5~2.5 로 범위가 다르다. 그대로 넣으면 첫 층이 t 에만 크게 반응한다. 평균 0, 표준편차 1 로 맞추면 세 좌표가 같은 눈금에서 출발한다.</p>
 <h3>정규화 통계를 buffer 로 두는 이유</h3>
-<p>정규화에 쓴 평균과 표준편차는 학습 때와 평가 때 같아야 한다. 따로 보관하면 잃어버리거나 다른 값으로 바꿔 쓰기 쉽다. buffer 로 두면 <code>state_dict</code> 에 함께 저장되므로, 가중치 파일 하나만 있으면 모델이 완전히 복원된다. 15단계의 <code>load_model</code> 이 이 성질에 기댄다.</p>
+<p>정규화에 쓴 평균과 표준편차는 학습 때와 평가 때 같아야 한다. 따로 보관하면 잃어버리거나 다른 값으로 바꿔 쓰기 쉽다. buffer 로 두면 <code>state_dict</code> 에 함께 저장되므로 가중치 파일 하나만 있으면 모델이 완전히 복원된다. 15단계의 <code>load_model</code> 이 이 성질에 기댄다.</p>
 <h3>마지막 층에는 활성 함수가 없다</h3>
 <p><code>modules.append(_linear(layers[-2], layers[-1]))</code> 뒤에 <code>SiLU</code> 를 붙이지 않는다. 출력이 속도나 압력처럼 음수도 되는 실수 값이어야 해서다.</p></div></section>
 <nav class="pager"><a class="prev" href="03-only-c-is-observed.html"><small>← 이전 03</small>학습에 쓸 텐서 만들기</a><a class="next" href="05-relative-error.html"><small>다음 05 →</small>얼마나 틀렸는지 재는 자</a></nav>

@@ -24,7 +24,7 @@ torch.autograd.grad(output.sum(), inputs, create_graph=True)[0]
 ```
 
 - `torch.autograd.grad(a, b)` 는 a 를 b 로 미분한 값을 **돌려준다**. `backward()` 처럼 `.grad` 에 쌓지 않는다.
-- `output.sum()`: `grad` 는 숫자 하나만 미분할 수 있어서 합을 낸다. 합을 미분해도 점마다의 미분이 그대로 나온다(아래 2번).
+- `output.sum()`: `grad` 는 숫자 하나만 미분할 수 있어서 합을 낸다. 합을 미분해도 각 점의 미분이 그대로 나온다(아래 2번).
 - `create_graph=True`: 미분한 결과에도 계산 그래프를 붙인다. 이것이 있어야 그 결과를 한 번 더 미분할 수 있고(2차 미분), 그 결과로 만든 손실을 가중치로 역전파할 수 있다.
 - `inputs` 는 `requires_grad=True` 여야 한다. 그래야 입력에서 출력까지의 계산이 기록된다.
 

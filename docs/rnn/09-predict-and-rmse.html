@@ -25,7 +25,7 @@
   <div class="kicker">STEP 09 <span>/ 14</span></div>
   <h1>본 적 없는 구간에서 재기: RMSE와 그림</h1>
 </header>
-<article class="prose"><p>8단계의 손실 0.00255는 학습에 쓴 200개에 대한 숫자이고 단위도 0~1 눈금이다. 알고 싶은 것은 두 가지다. 학습에 쓰지 않은 뒤쪽 226일을 얼마나 맞히는가. 그 오차가 지수로 몇 포인트인가.</p>
+<article class="prose"><p>8단계의 손실 0.00255는 학습에 쓴 200개에서 잰 숫자이고 단위도 0~1 눈금이다. 알고 싶은 것은 두 가지다. 학습에 쓰지 않은 뒤쪽 226일을 얼마나 맞히는가. 그 오차가 지수로 몇 포인트인가.</p>
 <p>이번 단계에서 추가되는 것:</p>
 <ul>
 <li><strong><code>predict(model, x, device)</code></strong>: <code>model.eval()</code>로 바꾸고 기울기 없이 예측한다. <code>@torch.no_grad()</code>를 함수 위에 붙이면 함수 안 전체가 <code>with torch.no_grad():</code> 안에 있는 것과 같다.</li>

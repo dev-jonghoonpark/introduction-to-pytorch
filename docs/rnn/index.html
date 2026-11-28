@@ -24,7 +24,7 @@
   <div class="kicker">7장 순환 신경망</div>
   <h1>지난 5일로 내일의 종가를,<br>RNN 코드가 자라는 과정</h1>
   <div class="lede"><p>직전 5일의 시가·고가·저가·거래량으로 다음 날 KOSPI 종가를 맞히는 순환 신경망(RNN)을 빈 파일에서 시작해 14단계로 쌓고, 끝에서 LSTM과 GRU로 바꿔 끼운다.</p>
-<p>완성본은 파일 네 개다. <code>_common.py</code>가 데이터를 읽어 5일짜리 조각으로 자르고, 학습하고, 지수 포인트로 오차를 재고, 그림을 그린다. <code>rnn.py</code>, <code>lstm.py</code>, <code>gru.py</code>는 모델과 <code>main()</code>만 갖는다.</p>
+<p>완성본은 파일 네 개다. <code>_common.py</code>가 데이터를 읽어 5일짜리 조각으로 자르고, 학습하고, 지수 포인트로 오차를 재고, 그림을 그린다. <code>rnn.py</code>, <code>lstm.py</code>, <code>gru.py</code>는 모델과 <code>main()</code>만 담는다.</p>
 <p>순서는 이렇다. 표 한 장을 읽어 (샘플, 길이, 특징) 텐서로 자르고, 미래의 정보가 새지 않게 나누고 눈금을 맞춘다. 그다음 RNN의 한 칸을 손으로 계산해 <code>nn.RNN</code>과 맞춰 보고, 시점을 따라 펼쳐 <code>out</code>과 <code>hn</code>의 모양을 하나씩 확인한다. 출력층, 학습, 평가를 붙여 완성본을 끝까지 돌린다. 마지막으로 긴 시퀀스에서 기울기가 줄어드는 것을 숫자로 재고, LSTM의 한 칸을 손으로 계산한 뒤 모델을 바꿔 끼워 비교한다.</p>
 <p>모든 수치는 줄이지 않은 학습의 결과다. 모델이 작아서 완성본의 300 에폭이 CPU에서 몇 초면 끝난다. 미리 말해 둔다. <strong>이 데이터에서는 LSTM이 RNN보다 낫지 않다.</strong> 시드 10개로 돌린 테스트 RMSE 평균은 RNN이 가장 낮고 LSTM이 가장 높으며, 세 모델 모두 "오늘 종가는 어제와 같다"고 찍는 것보다 나쁘다. 왜 그런지, 그리고 LSTM의 구조가 실제로 도움이 되는 조건은 무엇인지를 마지막 네 단계에서 따로 실험해 확인한다.</p></div>
   <div class="cta"><a class="btn" href="01-one-time-series.html">01단계부터 시작 →</a><span class="kbd-hint">페이지에서 <kbd>←</kbd> <kbd>→</kbd>로 넘길 수 있다</span></div>

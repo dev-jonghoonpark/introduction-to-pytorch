@@ -9,12 +9,12 @@
 - **`GENERATOR_PATH`, `DISCRIMINATOR_PATH`**: 저장할 파일 경로. `MODEL_DIR`은 `ptintro`가 정해 둔 `models/` 폴더다.
 - **`save_models(generator, discriminator)`**: 두 모델의 `state_dict()`를 각각 파일로 저장한다. `state_dict()`는 파라미터 이름과 텐서를 짝지은 사전이다.
 - **`load_generator(device)`**: `Generator()`를 새로 만들고, 파일에서 읽은 텐서를 `load_state_dict`로 채워 돌려준다.
-- **`torch.load(..., map_location=device, weights_only=True)`**: `map_location`은 텐서를 어느 장치로 읽어 올지, `weights_only=True`는 파일에서 텐서 같은 데이터만 읽고 임의의 파이썬 객체는 만들지 않게 한다.
+- **`torch.load(..., map_location=device, weights_only=True)`**: `map_location`은 텐서를 어느 장치로 읽어 올지를 정하고, `weights_only=True`는 파일에서 텐서 같은 데이터만 읽고 임의의 파이썬 객체는 만들지 않게 한다.
 
 ## 실행 결과에서 볼 것
 
 - 파일은 생성자 6.0 MB, 판별자 5.8 MB다.
-- 생성자 파일에는 항목이 8개 있다. `net.0.weight (256, 128)`처럼 이름과 모양이 찍힌다. `net.0`은 `nn.Sequential`의 0번째 층이라는 뜻이다. `Linear` 4개가 각각 weight와 bias를 가져 8개다. `LeakyReLU`, `Tanh`, `Unflatten`은 파라미터가 없어 이름이 건너뛴다(0, 2, 4, 6).
+- 생성자 파일에는 항목이 8개 있다. `net.0.weight (256, 128)`처럼 이름과 모양이 찍힌다. `net.0`은 `nn.Sequential`의 0번째 층이라는 뜻이다. `Linear` 4개가 각각 weight와 bias를 가져 8개다. `LeakyReLU`, `Tanh`, `Unflatten`은 파라미터가 없어 번호가 하나씩 건너뛴다(0, 2, 4, 6).
 - 숫자가 1,493,520개이고 하나에 4바이트라 6.0 MB다. 파일 크기와 맞는다. 파일에는 숫자만 들어 있고, 층을 어떻게 쌓았는지는 들어 있지 않다.
 - `load_generator`가 돌려준 것은 원래 것과 다른 객체다(`False`). 그런데 같은 잡음을 넣으면 출력 차이가 0.000000이다. 새로 만든 `Generator()`와는 0.243175만큼 다르다. 가중치가 같으면 같은 그림이 나온다.
 - 생성자의 가중치를 `Discriminator()`에 넣으면 `RuntimeError`가 난다. 판별자에는 `net.1.weight`가 있어야 하는데 파일에는 없다는 식으로 맞지 않는 이름을 알려 준다. 불러올 때는 저장할 때와 같은 클래스가 있어야 한다.

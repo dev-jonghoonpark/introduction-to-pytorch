@@ -44,7 +44,7 @@
 <li>1)의 표가 이 단계의 핵심이다. <code>(128, 3, 32, 32)</code>가 <code>base</code>에서 <code>(128, 8, 32, 32)</code>, <code>layer1</code>에서 그대로, <code>layer2</code>에서 <code>(128, 16, 16, 16)</code>, <code>layer3</code>에서 <code>(128, 32, 8, 8)</code>, <code>layer4</code>에서 <code>(128, 64, 4, 4)</code>가 되고 <code>head</code>에서 <code>(128, 10)</code>이 된다.</li>
 <li>파라미터는 모두 75,090개이고 그 가운데 55,552개가 <code>layer4</code>에 있다. 뒤로 갈수록 그림은 작아지지만 채널이 늘어 필터가 커진다.</li>
 <li>가중치가 있는 층을 세면 10층이다. <code>base</code>의 합성곱 1, 블록 4개의 합성곱 8, <code>head</code>의 Linear 1.</li>
-<li>2)의 그림은 사진 한 장이 묶음을 지나며 어떻게 바뀌는지다. <code>base</code>와 <code>layer1</code>의 특징 맵은 아직 사슴의 윤곽을 알아볼 수 있다. <code>layer2</code>부터는 알아보기 어렵고 <code>layer4</code>는 4×4 칸이다. 3단계에서 본 것처럼 정확한 위치는 버려진다.</li>
+<li>2)의 그림은 사진 한 장이 묶음을 지나며 어떻게 바뀌는지를 보여 준다. <code>base</code>와 <code>layer1</code>의 특징 맵은 아직 사슴의 윤곽을 알아볼 수 있다. <code>layer2</code>부터는 알아보기 어렵고 <code>layer4</code>는 4×4 칸이다. 3단계에서 본 것처럼 정확한 위치는 버려진다.</li>
 <li>3)에서 <code>[2, 2, 2, 2]</code>에 <code>width=64</code>면 18층, 파라미터 11,000,138개다. 같은 구조에서 <code>width</code>를 32로 줄이면 2,753,706개로 약 4분의 1이다.</li>
 <li>4)에서 학습 전 모델의 손실은 2.347이다. 10개를 같은 확률로 찍을 때의 손실 ln(10) = 2.303과 가깝다. 128장 가운데 13장(10.2%)을 맞혔고, 예측의 대부분(99장)이 car 한 클래스에 몰려 있다. 모양은 맞게 나오지만 답은 찍는 수준이다.</li>
 </ul></article>

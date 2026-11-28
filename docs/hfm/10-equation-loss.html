@@ -131,7 +131,7 @@
 <h3>왜 제곱 평균인가</h3>
 <p>잔차는 양수도 음수도 된다. 그냥 평균을 내면 서로 지워진다. 제곱하면 0 에서 벗어난 만큼 항상 양수로 쌓인다. 데이터 손실(MSE)과 같은 꼴이라 더하기에도 자연스럽다.</p>
 <h3>이 손실을 역전파하면 무슨 일이 일어나나</h3>
-<p>잔차는 "출력을 입력으로 미분한 값"으로 만들어졌다. 손실을 가중치로 역전파하면 그 미분 계산 전체를 다시 거슬러 올라간다. 2차 미분 항은 세 번째 미분이 되는 셈이다. 7단계에서 <code>create_graph=True</code> 를 준 이유가 여기서 쓰인다.</p></div></section>
+<p>잔차는 "출력을 입력으로 미분한 값"으로 만들어졌다. 손실을 가중치로 역전파하면 그 미분 계산 전체를 다시 거슬러 올라간다. 2차 미분 항은 세 번째 미분이 되는 셈이다. 7단계에서 <code>create_graph=True</code> 를 준 것이 이 때문이다.</p></div></section>
 <nav class="pager"><a class="prev" href="09-pressure-constant.html"><small>← 이전 09</small>압력은 상수만큼 자유롭다</a><a class="next" href="11-train-step.html"><small>다음 11 →</small>학습 한 걸음</a></nav>
 <footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/hfm" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
 </main>

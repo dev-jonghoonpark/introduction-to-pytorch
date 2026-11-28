@@ -24,7 +24,7 @@
 
 ### 인덱스가 두 겹이다
 
-`labeled_idx`는 60,000장 안에서의 위치다. `train_idx`와 `val_idx`는 그렇게 꺼낸 1,200장(`x_labeled`) 안에서의 위치다. 그래서 `images[train_idx]`가 아니라 `x_labeled[train_idx]`로 꺼낸다.
+`labeled_idx`는 60,000장 안에서 몇 번째인지를 가리킨다. `train_idx`와 `val_idx`는 그렇게 꺼낸 1,200장(`x_labeled`) 안에서 몇 번째인지를 가리킨다. 그래서 `images[train_idx]`가 아니라 `x_labeled[train_idx]`로 꺼낸다.
 
 ### 검증 데이터 1,000장도 라벨이다
 
@@ -32,4 +32,4 @@
 
 ### 시드
 
-`balanced_split`은 무작위로 뽑으므로 demo는 `load_data()` 앞에서 `set_seed(0)`을 부른다. 완성본의 `main()`도 같은 시드로 나누기 때문에, 이 그림의 200장이 마지막 단계까지 쓰는 200장이다.
+`balanced_split`은 무작위로 뽑으므로 demo는 `load_data()` 앞에서 `set_seed(0)`을 부른다. 완성본의 `main()`도 같은 시드로 나누기 때문에 이 그림의 200장이 마지막 단계까지 쓰는 200장이다.

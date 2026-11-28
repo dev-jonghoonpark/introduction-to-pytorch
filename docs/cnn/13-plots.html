@@ -87,7 +87,7 @@
 <h3><code>image * 0.5 + 0.5</code></h3>
 <p>1단계에서 픽셀 값을 -1~1로 맞췄다. matplotlib은 0~1을 기대하므로 되돌린다. <code>permute(1, 2, 0)</code>은 축 순서를 (채널, 세로, 가로)에서 (세로, 가로, 채널)로 바꾼다.</p>
 <h3>왜 첫 배치의 앞 24장인가</h3>
-<p>평가용 로더는 섞지 않으므로 첫 배치는 언제나 같은 사진이다. 모델이나 에폭 수를 바꿔 가며 같은 24장에 대한 예측을 비교할 수 있다.</p>
+<p>평가용 로더는 섞지 않으므로 첫 배치는 언제나 같은 사진이다. 모델이나 에폭 수를 바꿔 가며 같은 24장의 예측을 비교할 수 있다.</p>
 <h3>demo가 파일을 쓰는 위치</h3>
 <p>두 함수는 완성본과 같은 위치인 <code>outputs/ch06/</code>에 저장한다. 이 demo를 돌리면 완성본이 만든 <code>resnet_history.png</code>, <code>resnet_predictions.png</code>를 덮어쓴다. demo는 그 파일을 이 페이지에 복사해 보여 준다.</p></div></section>
 <nav class="pager"><a class="prev" href="12-save-and-load.html"><small>← 이전 12</small>가중치 저장과 불러오기</a><a class="next" href="14-main.html"><small>다음 14 →</small>main()으로 묶기</a></nav>

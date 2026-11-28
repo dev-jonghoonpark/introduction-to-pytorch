@@ -162,13 +162,13 @@
    → 지름길은 &#x27;깊어서 학습이 안 되는 문제&#x27;를 크게 줄였다. 320번 갱신으로는 깊은 쪽이 얕은 쪽을 앞서지는 못했다</pre></div>
 </section>
 <section class="block notes"><div class="block-head"><h2>참고</h2></div><div class="prose"><h3>왜 3×3이 아니라 1×1인가</h3>
-<p>지름길은 <code>x</code>를 되도록 그대로 넘기는 길이다. 모양을 맞추는 데 필요한 만큼만 바꾼다. 1×1 합성곱은 이웃을 섞지 않고 같은 자리의 채널만 섞는다. 파라미터도 3×3의 9분의 1이다.</p>
+<p>지름길은 <code>x</code>를 되도록 그대로 넘기는 길이라 모양을 맞추는 데 필요한 만큼만 바꾼다. 1×1 합성곱은 이웃을 섞지 않고 같은 자리의 채널만 섞는다. 파라미터도 3×3의 9분의 1이다.</p>
 <h3>stride 2인 1×1 합성곱은 칸의 4분의 3을 버린다</h3>
 <p>2)에서 본 대로 두 칸에 하나씩만 쓴다. 가로세로 모두 그러니 입력 칸의 4분의 1만 지름길을 지난다. 정보를 버리는 셈이지만 원래 논문이 쓴 방식이고, 그런 블록은 신경망 전체에 3개뿐이다.</p>
 <h3><code>Identity</code>를 먼저 넣고 덮어쓰는 구조</h3>
 <p><code>self.shortcut = nn.Identity()</code>를 먼저 적고, 조건에 맞으면 같은 이름에 <code>nn.Sequential</code>을 다시 넣는다. <code>if / else</code>로 써도 결과는 같다. 이렇게 쓰면 9단계의 코드에 줄을 더하기만 하면 된다.</p>
 <h3>6)의 평가 정확도</h3>
-<p>34층과 58층의 평가 정확도(36.00%, 36.70%)는 10층(47.00%)보다 낮다. 에폭마다의 값도 크게 오르내린다. 학습 데이터 5,000장은 깊은 모델에 적고, 13단계에서 설명하는 배치 정규화 기록의 뒤처짐도 섞여 있다. 깊은 모델이 제 몫을 하려면 데이터와 학습 시간이 더 필요하다.</p></div></section>
+<p>34층과 58층의 평가 정확도(36.00%, 36.70%)는 10층(47.00%)보다 낮다. 에폭마다의 값도 크게 오르내린다. 학습 데이터 5,000장은 깊은 모델에 적고, 13단계에서 설명하는 대로 배치 정규화 기록이 뒤처진 것도 섞여 있다. 깊은 모델이 제 몫을 하려면 데이터와 학습 시간이 더 필요하다.</p></div></section>
 <nav class="pager"><a class="prev" href="09-shortcut.html"><small>← 이전 09</small>입력을 출력에 더하는 지름길</a><a class="next" href="11-resnet18.html"><small>다음 11 →</small>이름으로 ResNet18 만들기</a></nav>
 <footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/cnn" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
 </main>

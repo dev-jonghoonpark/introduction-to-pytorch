@@ -92,7 +92,7 @@
 <h3>관측 배치와 방정식 배치의 크기</h3>
 <p>둘 다 <code>batch_size</code> 로 같다. 꼭 같을 필요는 없다. 두 손실은 각자 평균을 내므로 개수가 달라도 더할 수 있다.</p>
 <h3><code>model.train()</code></h3>
-<p>이 모델에는 드롭아웃도 배치 정규화도 없어서 <code>train()</code> 과 <code>eval()</code> 의 동작이 같다. 그래도 채점 함수 <code>field_errors</code> 가 <code>model.eval()</code> 을 부르므로, 학습으로 돌아올 때 <code>train()</code> 을 명시해 둔다.</p>
+<p>이 모델에는 드롭아웃도 배치 정규화도 없어서 <code>train()</code> 과 <code>eval()</code> 의 동작이 같다. 그래도 채점 함수 <code>field_errors</code> 가 <code>model.eval()</code> 을 부르므로 학습으로 돌아올 때 <code>train()</code> 을 명시해 둔다.</p>
 <h3>에폭이 없다</h3>
 <p>110만 행을 순서대로 한 바퀴 도는 대신, 매 스텝 무작위로 뽑는다. 15 스텝 × 500행이면 많아야 7,500행으로 전체의 0.7% 다. 그래서 학습량을 에폭이 아니라 반복 수(iteration)로 센다.</p></div></section>
 <nav class="pager"><a class="prev" href="10-equation-loss.html"><small>← 이전 10</small>방정식 잔차를 손실로 만들기</a><a class="next" href="12-training-loop.html"><small>다음 12 →</small>학습 루프와 손실 기록</a></nav>

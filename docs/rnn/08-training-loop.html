@@ -31,7 +31,7 @@
 <li><strong><code>train(model, data, device, num_epochs, batch_size=20, lr=1e-3)</code></strong>: <code>_common.py</code>에 쓴다. 모델을 인자로 받으므로 LSTM, GRU도 같은 함수로 학습한다. 에폭별 평균 손실의 리스트를 돌려준다.</li>
 <li><strong><code>TensorDataset(data.x_train, data.y_train)</code></strong>: 텐서 두 개를 <code>(입력, 정답)</code> 쌍의 데이터 세트로 묶는다.</li>
 <li><strong><code>DataLoader(..., shuffle=True)</code></strong>: 윈도 200개를 섞어서 20개씩 꺼낸다.</li>
-<li><strong><code>nn.MSELoss()</code>, <code>torch.optim.Adam</code></strong>: 손실 함수와 옵티마이저.</li>
+<li><strong><code>nn.MSELoss()</code>, <code>torch.optim.Adam</code></strong>: 손실 함수와 옵티마이저다.</li>
 <li><strong><code>plot_loss(losses, name)</code></strong>: 에폭별 손실을 그려 <code>outputs/ch07/</code>에 저장한다.</li>
 <li><strong><code>CHAPTER</code>, <code>save_fig</code></strong>: 그림을 저장할 위치와 도구다. <code>from ptintro import DATA_DIR</code> 줄에 <code>save_fig</code>가 추가됐다.</li>
 </ul>
@@ -42,7 +42,7 @@
 <li>배치 크기가 20이므로 한 에폭에 10번, 300 에폭에 3,000번 갱신한다.</li>
 <li>손실은 1 에폭 0.09949에서 300 에폭 0.00255로 39분의 1이 된다. 10 에폭에 이미 0.0093이고, 그 뒤 290 에폭 동안 천천히 준다. 그림의 세로축이 로그 눈금인 이유다.</li>
 <li>4)에서 이 손실을 지수로 읽는다. 0.00255의 제곱근은 0.0505이고, 0~1 눈금의 1이 338.92포인트이므로 약 17포인트다. 1단계에서 본 하루 변동(평균 18.9포인트)과 비슷하다.</li>
-<li>이 숫자는 학습에 쓴 200개에 대한 것이다. 본 적 없는 구간에서의 오차는 다음 단계에서 잰다.</li>
+<li>이 숫자는 학습에 쓴 200개에서 잰 것이다. 본 적 없는 구간의 오차는 다음 단계에서 잰다.</li>
 </ul></article>
 
 <section class="block">

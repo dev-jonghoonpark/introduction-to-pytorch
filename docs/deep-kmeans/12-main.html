@@ -37,7 +37,7 @@
 <li>끝나면 그 가중치를 불러와 최종 정확도를 재고 그림 두 장을 그린다(11단계).</li>
 </ol>
 </li>
-<li><strong><code>if __name__ == "__main__":</code></strong>: 파일을 직접 실행할 때만 <code>main()</code> 을 부른다. demo들이 <code>from deep_kmeans import ...</code> 를 해도 학습이 시작되지 않은 것이 이 덕분이다.</li>
+<li><strong><code>if __name__ == "__main__":</code></strong>: 파일을 직접 실행할 때만 <code>main()</code> 을 부른다. demo들이 <code>from deep_kmeans import ...</code> 를 해도 학습이 시작되지 않은 것은 이 줄 덕분이다.</li>
 <li><strong>import</strong>: <code>ptintro</code> 줄에 <code>epochs</code>, <code>get_device</code>, <code>set_seed</code> 가 더해진다. <code>epochs(30, quick=3)</code> 은 평소에는 30, <code>QUICK=1</code> 이면 3을 돌려준다.</li>
 </ul>
 <p><code>t1, t2 = num_epochs // 6, num_epochs * 2 // 3</code> 은 30 에폭일 때 5와 20이다. 9단계 그림의 그 스케줄이다.</p>
@@ -104,7 +104,7 @@
 <section class="block notes"><div class="block-head"><h2>참고</h2></div><div class="prose"><h3>가장 좋은 시점을 "학습 손실"로 고른다</h3>
 <p><code>avg_loss &lt; best_loss</code> 일 때 저장한다. 라벨을 쓰는 군집 정확도로 고르면 비지도 학습이 아니게 되므로 손실로 고른다. 다만 이 손실에는 <code>alpha × 군집 손실</code> 이 들어 있고 <code>alpha</code> 는 에폭마다 달라진다. 서로 다른 <code>alpha</code> 로 잰 손실을 비교하는 셈이라 엄밀한 기준은 아니다. 위 기록에서는 손실이 끝까지 줄어서 마지막 에폭의 가중치가 저장됐다.</p>
 <h3><code>eval_every = max(1, num_epochs // 10)</code></h3>
-<p>매 에폭 평가하면 느려지므로 전체의 1/10 간격으로만 한다. 30 에폭이면 3 에폭마다다. 기록에서 1, 4, 7, ... 번째 에폭이 찍힌 이유다. 마지막 에폭은 간격과 상관없이 찍는다.</p>
+<p>매 에폭 평가하면 느려지므로 전체의 1/10 간격으로만 한다. 30 에폭이면 3 에폭마다 평가해서 기록에 1, 4, 7, ... 번째 에폭이 찍혔다. 마지막 에폭은 간격과 상관없이 찍는다.</p>
 <h3>t-SNE 는 3,000개만</h3>
 <p>t-SNE 는 점이 많으면 오래 걸린다. 테스트 10,000장 가운데 앞 3,000장만 그린다.</p>
 <h3><code>get_device()</code></h3>

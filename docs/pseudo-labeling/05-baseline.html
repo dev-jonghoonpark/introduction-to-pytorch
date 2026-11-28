@@ -37,7 +37,7 @@
 <p>이 demo는 줄이지 않고 60 에폭을 전부 돈다.</p>
 <ul>
 <li>1)의 기록에서 검증 정확도는 에폭 45에 89.60%였다가 마지막 에폭 59에는 87.20%다. 최고 기록은 89.70%다.</li>
-<li>2)에서 <code>fit</code>이 돌려준 모델의 검증 정확도는 89.70%다. 마지막 에폭(87.20%)이 아니라 최고 시점의 가중치라는 뜻이다. 파일에 저장된 가중치와도 같다.</li>
+<li>2)에서 <code>fit</code>이 돌려준 모델의 검증 정확도는 89.70%다. 마지막 에폭(87.20%)이 아니라 최고 시점의 가중치다. 파일에 저장된 가중치와도 같다.</li>
 <li>3)에서 학습 200장은 100.00%를 맞힌다. 전부 외웠다. 평가 10,000장은 <strong>89.34%</strong>, 틀린 것이 1,066장이다. 이 89.34%가 넘어야 할 선이다.</li>
 <li>4)에서 숫자마다 성적이 꽤 다르다. 0과 6은 95.41%, 4는 81.87%다.</li>
 </ul></article>
@@ -106,7 +106,7 @@
 <h3><code>torch.load(path, weights_only=True)</code></h3>
 <p>저장한 것이 가중치(state_dict)뿐이므로 <code>weights_only=True</code>로 읽는다. 파일에 든 임의의 파이썬 객체를 실행하지 않고 텐서만 읽는다.</p>
 <h3>가중치 파일의 위치</h3>
-<p><code>MODEL_DIR</code>은 저장소의 <code>models/</code> 폴더다. demo가 맨 위에서 이 폴더를 만드는 것은 완성본에서는 <code>main()</code>이 하는 일이다(12단계).</p></div></section>
+<p><code>MODEL_DIR</code>은 저장소의 <code>models/</code> 폴더다. 완성본에서는 <code>main()</code>이 이 폴더를 만들고(12단계), demo는 맨 위에서 직접 만든다.</p></div></section>
 <nav class="pager"><a class="prev" href="04-train-one-epoch.html"><small>← 이전 04</small>라벨 200장으로 한 에폭</a><a class="next" href="06-pseudo-loss.html"><small>다음 06 →</small>모델의 예측을 정답으로 쓰기</a></nav>
 <footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/pseudo-labeling" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
 </main>

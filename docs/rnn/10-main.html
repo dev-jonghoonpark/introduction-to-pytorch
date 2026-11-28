@@ -114,7 +114,7 @@ VanillaRNN(
 <h3>시드가 바꾸는 것</h3>
 <p><code>set_seed(42)</code>는 파이썬, 넘파이, 파이토치의 난수를 고정한다. 그 뒤에 만들어지는 모델의 초기 가중치와 <code>DataLoader</code>가 배치를 섞는 순서가 정해진다. 데이터와 설정은 시드와 상관없이 같다. 4)의 차이는 이 두 가지에서만 나온다.</p>
 <h3>학습 RMSE보다 테스트 RMSE가 더 흔들리는 이유</h3>
-<p>학습 구간에서는 어느 시드든 손실을 비슷한 수준까지 줄인다. 테스트 구간의 절반 가까이는 학습 때 본 범위 밖이다. 본 적 없는 입력에 모델이 어떻게 반응할지는 학습이 정해 주지 않으므로, 초깃값에 따라 달라진다.</p>
+<p>학습 구간에서는 어느 시드든 손실을 비슷한 수준까지 줄인다. 테스트 구간의 절반 가까이는 학습 때 본 범위 밖이다. 본 적 없는 입력에 모델이 어떻게 반응할지는 학습이 정해 주지 않으므로 초깃값에 따라 달라진다.</p>
 <h3><code>QUICK</code></h3>
 <p><code>QUICK=1 uv run python ch07_rnn/01_vanilla_rnn.py</code>는 20 에폭만 돈다. 코드가 끝까지 도는지 빠르게 확인하는 용도다.</p></div></section>
 <nav class="pager"><a class="prev" href="09-predict-and-rmse.html"><small>← 이전 09</small>본 적 없는 구간에서 재기: RMSE와 그림</a><a class="next" href="11-vanishing-gradient.html"><small>다음 11 →</small>RNN의 한계: 먼 과거의 기울기가 사라진다</a></nav>

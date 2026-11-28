@@ -29,7 +29,7 @@
 <p>방법은 다른 신경망과 같다. 배치를 넣어 점수를 얻고, 점수와 정답으로 손실을 계산하고, 손실을 줄이는 방향의 기울기를 구해 가중치를 조금 고친다. 이것을 학습 데이터 전체에 대해 한 번 하는 것이 한 에폭이다.</p>
 <p>이번 단계에서 추가되는 것:</p>
 <ul>
-<li><strong><code>train_one_epoch(model, loader, criterion, optimizer, device)</code></strong>: 로더의 모든 배치에 대해 <code>zero_grad → 손실 계산 → backward → step</code>을 하고, 배치 손실의 평균을 돌려준다.</li>
+<li><strong><code>train_one_epoch(model, loader, criterion, optimizer, device)</code></strong>: 로더의 배치마다 <code>zero_grad → 손실 계산 → backward → step</code>을 하고, 배치 손실의 평균을 돌려준다.</li>
 <li><strong><code>model.train()</code></strong>: 모델을 학습 모드로 둔다. 배치 정규화가 지금 들어온 배치의 평균과 분산으로 계산하게 하는 스위치다. 반대 모드는 7단계에 나온다.</li>
 <li><strong><code>criterion</code>, <code>optimizer</code></strong>: 손실 함수와 옵티마이저는 밖에서 만들어 넘긴다. demo는 <code>nn.CrossEntropyLoss()</code>와 <code>Adam(lr=1e-3)</code>을 쓴다. 8단계에서 이 둘을 만드는 코드가 파일에 들어온다.</li>
 </ul>
@@ -91,7 +91,7 @@
 <h3><code>optimizer.zero_grad()</code>의 위치</h3>
 <p><code>backward()</code>는 기울기를 덮어쓰지 않고 더한다. 배치마다 먼저 지우지 않으면 앞 배치의 기울기가 섞인다.</p>
 <h3><code>running_loss / len(loader)</code></h3>
-<p>배치 손실을 모두 더해 배치 수로 나눈 값이다. 에폭 초반의 배치는 아직 덜 배운 모델로 잰 손실이라, 이 평균은 에폭이 끝난 시점의 모델보다 조금 나쁘게 나온다.</p></div></section>
+<p>배치 손실을 모두 더해 배치 수로 나눈 값이다. 에폭 초반의 배치는 아직 덜 배운 모델로 잰 손실이라 이 평균은 에폭이 끝난 시점의 모델보다 조금 나쁘게 나온다.</p></div></section>
 <nav class="pager"><a class="prev" href="05-stack-into-classifier.html"><small>← 이전 05</small>블록을 쌓아 분류기로</a><a class="next" href="07-evaluate.html"><small>다음 07 →</small>처음 보는 사진으로 정확도 재기</a></nav>
 <footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/cnn" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
 </main>

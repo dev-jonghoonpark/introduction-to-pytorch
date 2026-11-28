@@ -26,11 +26,11 @@
   <h1>같은 잡음으로 변화 지켜보기</h1>
 </header>
 <article class="prose"><p>6단계에서 손실만으로는 학습이 잘되는지 알 수 없다는 것을 봤다. 결국 그림을 봐야 한다. 6단계의 demo는 그림을 붙여 보여 주는 코드를 직접 썼다. 그 일을 함수 두 개로 만든다.</p>
-<p>비교하려면 조건이 하나 필요하다. 에폭마다 <strong>같은 잡음</strong>을 넣어야 한다. 잡음이 바뀌면 그림도 바뀌므로, 그림이 달라진 것이 학습 때문인지 잡음 때문인지 구분할 수 없다.</p>
+<p>비교하려면 조건이 하나 필요하다. 에폭마다 <strong>같은 잡음</strong>을 넣어야 한다. 잡음이 바뀌면 그림도 바뀌므로 그림이 달라진 것이 학습 때문인지 잡음 때문인지 구분할 수 없다.</p>
 <p>이번 단계에서 추가되는 것:</p>
 <ul>
 <li><strong><code>to_grid(images)</code></strong>: <code>(장수, 1, 28, 28)</code> 텐서를 8열 격자로 이어 붙인 PIL 이미지 한 장으로 바꾼다. <code>make_grid(..., normalize=True, value_range=(-1, 1))</code>가 -1~1을 0~1로 옮기고, <code>to_pil_image</code>가 그것을 0~255 이미지로 만든다.</li>
-<li><strong><code>generate_grid(generator, noise)</code></strong>: 잡음을 생성자에 넣고 결과를 <code>to_grid</code>로 넘긴다. 잡음을 인자로 받으므로, 같은 잡음을 넘기면 같은 자리의 그림을 계속 비교할 수 있다.</li>
+<li><strong><code>generate_grid(generator, noise)</code></strong>: 잡음을 생성자에 넣고 결과를 <code>to_grid</code>로 넘긴다. 잡음을 인자로 받으므로 같은 잡음을 넘기면 같은 자리의 그림을 계속 비교할 수 있다.</li>
 <li><strong><code>@torch.inference_mode()</code></strong>: 이 함수 안에서는 계산 그래프를 만들지 않는다. 그림만 볼 것이므로 기울기가 필요 없다.</li>
 <li><strong><code>from PIL import Image</code>, <code>to_pil_image</code>, <code>make_grid</code></strong>: 이 두 함수가 쓰는 import.</li>
 </ul>

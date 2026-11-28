@@ -28,7 +28,7 @@
 <article class="prose"><p>8단계의 34층은 10층에 블록 12개를 더한 것이다. 더한 블록들이 입력을 그대로 내보내기만 했어도 10층만큼은 했을 것이다. <code>PlainBlock</code>에게는 그것이 쉽지 않다. 합성곱 두 층의 필터를 "아무것도 바꾸지 않는" 값으로 정확히 맞춰야 한다.</p>
 <p>그래서 구조를 바꾼다. 블록의 입력 <code>x</code>를 합성곱들을 건너뛰어 출력에 그대로 더한다. 이 건너뛰는 길을 <strong>지름길</strong>(shortcut, skip connection)이라고 한다. 합성곱 쪽 계산을 $F(x)$라고 하면 블록의 출력은</p>
 <p>$$\text{out} = \text{ReLU}(F(x) + x)$$</p>
-<p>이다. 이제 "입력을 그대로 내보내기"는 $F(x) = 0$이면 된다. 블록이 배워야 하는 것은 출력 전체가 아니라 입력에 더할 차이 $F(x)$다. 이 차이를 잔차(residual)라고 부르고, 그래서 이름이 Residual Block이다.</p>
+<p>이다. 이제 "입력을 그대로 내보내기"는 $F(x) = 0$이면 된다. 블록이 배워야 하는 것은 출력 전체가 아니라 입력에 더할 차이 $F(x)$다. 이 차이를 잔차(residual)라고 부른다. 그래서 이름이 Residual Block이다.</p>
 <p>이번 단계에서 추가되는 것:</p>
 <ul>
 <li><strong><code>ResidualBlock(PlainBlock)</code></strong>: <code>PlainBlock</code>을 상속한다. <code>conv_block</code>은 <code>super().__init__</code>이 만든 것을 그대로 쓴다. 두 블록의 차이는 아래 두 줄뿐이다.</li>
@@ -38,8 +38,8 @@
 <h2>실행 결과에서 볼 것</h2>
 <ul>
 <li>1)에서 <code>ResidualBlock(16, 16)</code>의 파라미터는 4,672개로 <code>PlainBlock</code>과 같다. 덧셈에는 파라미터가 없다.</li>
-<li>2)는 블록이 아무것도 더하지 않는 경우다. 마지막 배치 정규화의 γ를 0으로 만들어 $F(x) = 0$이 되게 했다. <code>PlainBlock</code>은 출력의 최댓값이 0.0000이다. 입력이 사라졌다. <code>ResidualBlock</code>은 출력과 입력의 차이가 0.0000이다. 입력이 그대로 나온다. 쓸모없는 블록이 <code>PlainBlock</code>에서는 신호를 끊고, <code>ResidualBlock</code>에서는 없는 것과 같아진다.</li>
-<li>3)은 학습 전의 블록 16개를 지난 출력이 처음 입력을 얼마나 닮았는지다. 기준으로, 서로 다른 사진 두 장의 유사도가 0.340이다. <code>PlainBlock</code>은 블록 하나만 지나도 0.318이다. 자기 입력과의 닮음이 다른 사진과의 닮음과 구분되지 않는다. <code>ResidualBlock</code>은 1개 뒤 0.679, 16개 뒤에도 0.474다.</li>
+<li>2)는 블록이 아무것도 더하지 않는 경우다. 마지막 배치 정규화의 γ를 0으로 만들어 $F(x) = 0$이 되게 했다. <code>PlainBlock</code>은 출력의 최댓값이 0.0000으로, 입력이 사라졌다. <code>ResidualBlock</code>은 출력과 입력의 차이가 0.0000이다. 입력이 그대로 나온다. 쓸모없는 블록이 <code>PlainBlock</code>에서는 신호를 끊고, <code>ResidualBlock</code>에서는 없는 것과 같아진다.</li>
+<li>3)은 학습 전의 블록 16개를 지난 출력이 처음 입력을 얼마나 닮았는지 잰 것이다. 기준으로, 서로 다른 사진 두 장의 유사도가 0.340이다. <code>PlainBlock</code>은 블록 하나만 지나도 0.318이다. 자기 입력을 닮은 정도가 다른 사진을 닮은 정도와 구분되지 않는다. <code>ResidualBlock</code>은 1개 뒤 0.679, 16개 뒤에도 0.474다.</li>
 <li>4)는 기울기다. 블록 16개 뒤에 손실을 두면 <code>PlainBlock</code>은 맨 앞 블록의 기울기(14.662)가 맨 뒤(0.173)의 84.6배다. <code>ResidualBlock</code>은 4.2배다. 8단계에서 본 "앞뒤 기울기의 눈금 차이"가 지름길로 줄어든다.</li>
 <li>5)에서 <code>ResidualBlock(16, 32, stride=2)</code>는 <code>RuntimeError</code>를 낸다. $F(x)$는 <code>(128, 32, 8, 8)</code>인데 <code>x</code>는 <code>(128, 16, 16, 16)</code>이라 더할 수 없다. 5단계의 <code>ConvNet</code>은 묶음이 바뀔 때마다 이런 블록을 쓰므로, <code>ConvNet(ResidualBlock, ...)</code>도 <code>layer2</code>에서 멈춘다. 이번 단계의 지름길은 모양이 바뀌지 않는 블록에서만 된다.</li>
 </ul></article>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>은닉 유체 메카니즘 한 단계씩 · 파이토치 예제 한 단계씩</title>
-<meta name="description" content="원기둥 뒤로 흐르는 유체에서 농도 c 만 관측하고, 관측하지 않은 속도 u, v 와 압력 p 까지 추정하는 물리 정보 신경망(PINN)을 빈 파일에서 시작해 17단계로 쌓는다.">
+<meta name="description" content="원기둥 뒤로 흐르는 유체에서 농도 c 만 관측하고, 관측하지 않은 속도 u, v 와 압력 p 까지 추정하는 물리 정보 신경망(PINN)을 만든다. 빈 파일에서 시작해 17단계로 쌓는다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
 <link rel="stylesheet" href="../style.css">
@@ -23,9 +23,9 @@
 <header class="hero">
   <div class="kicker">12.2 은닉 유체 메카니즘</div>
   <h1>농도만 보고 속도와 압력을 찾기,<br>물리 법칙을 손실로 쓰는 신경망</h1>
-  <div class="lede"><p>원기둥 뒤로 흐르는 유체에서 농도 c 만 관측하고, 관측하지 않은 속도 u, v 와 압력 p 까지 추정하는 물리 정보 신경망(PINN)을 빈 파일에서 시작해 17단계로 쌓는다.</p>
-<p>완성본은 파일 네 개다. 좌표 (t, x, y) 를 받아 (c, u, v, p) 를 내는 MLP 하나를 두고, 손실을 두 개 더한다. 하나는 관측한 농도와의 오차이고, 다른 하나는 신경망의 출력을 <strong>입력 좌표로 미분해서</strong> 나비에-스토크스 방정식에 넣었을 때 남는 값(잔차)이다. u, v, p 의 정답은 학습에 한 번도 쓰지 않는다.</p>
-<p>순서는 이렇다. 데이터가 어떻게 생겼는지 보고, 신경망을 만들고, 농도 오차만으로 학습하면 u, v, p 가 전혀 배워지지 않는다는 것을 숫자로 확인한다. 그다음 입력으로 미분하는 도구를 만들어 답을 아는 함수로 검증하고, 방정식 네 개를 코드로 옮겨 답을 아는 유동으로 검증한다. 두 손실을 합쳐 학습 루프를 만들고, 마지막으로 숨은 값의 오차를 재는 평가 스크립트를 붙인다.</p>
+  <div class="lede"><p>원기둥 뒤로 흐르는 유체에서 농도 c 만 관측하고, 관측하지 않은 속도 u, v 와 압력 p 까지 추정하는 물리 정보 신경망(PINN)을 만든다. 빈 파일에서 시작해 17단계로 쌓는다.</p>
+<p>완성본은 파일 네 개다. 좌표 (t, x, y) 를 받아 (c, u, v, p) 를 내는 MLP 하나를 두고, 손실을 두 개 더한다. 하나는 관측한 농도와의 오차다. 다른 하나는 신경망의 출력을 <strong>입력 좌표로 미분해서</strong> 나비에-스토크스 방정식에 넣었을 때 남는 값(잔차)이다. u, v, p 의 정답은 학습에 한 번도 쓰지 않는다.</p>
+<p>먼저 데이터가 어떻게 생겼는지 보고, 신경망을 만들고, 농도 오차만으로 학습하면 u, v, p 가 전혀 학습되지 않는다는 것을 숫자로 확인한다. 그다음 입력으로 미분하는 도구를 만들어 답을 아는 함수로 검증하고, 방정식 네 개를 코드로 옮겨 답을 아는 유동으로 검증한다. 두 손실을 합쳐 학습 루프를 만들고, 마지막으로 숨은 값의 오차를 재는 평가 스크립트를 붙인다.</p>
 <p>미리 말해 둔다. <strong>이 페이지의 짧은 학습으로는 속도와 압력이 복원되지 않는다.</strong> 단계마다 돌리는 demo 는 1분 안에 끝나야 해서 수십 회만 학습한다. 완성본을 기본 설정(300회)으로, 그리고 10배인 3,000회(CPU 약 90분)로 따로 돌린 결과도 마지막 단계들에 그대로 실었는데, 두 경우 모두 농도만 조금 맞고 속도와 압력은 맞지 않는다. 교재는 GPU에서 수십 시간 학습하는 것을 전제로 한다. 이 시리즈가 확인해 주는 것은 코드의 각 조각이 맞게 동작한다는 것과, 손실이 줄어도 숨은 값은 따로 재 봐야 한다는 것이다.</p></div>
   <div class="cta"><a class="btn" href="01-what-is-in-the-mat.html">01단계부터 시작 →</a><span class="kbd-hint">페이지에서 <kbd>←</kbd> <kbd>→</kbd>로 넘길 수 있다</span></div>
 </header>

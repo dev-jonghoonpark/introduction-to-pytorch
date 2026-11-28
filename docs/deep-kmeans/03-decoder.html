@@ -26,7 +26,7 @@
   <h1>숫자 10개에서 그림을 되살리기</h1>
 </header>
 <article class="prose"><p>인코더는 만들었지만 학습시킬 방법이 없다. 라벨을 쓰지 않기로 했으니 "이 그림의 정답 잠재 변수는 이것"이라고 알려 줄 수 없다.</p>
-<p>방법은 잠재 변수에서 원래 그림을 되살려 보는 것이다. 숫자 10개만 보고 그림을 다시 그릴 수 있다면 그 10개에 그림의 내용이 담겨 있다는 뜻이다. 되살리는 쪽이 디코더이고, 인코더와 디코더를 이은 것이 오토인코더다. 정답은 입력 그 자체라서 라벨이 필요 없다.</p>
+<p>방법은 잠재 변수에서 원래 그림을 되살려 보는 것이다. 숫자 10개만 보고 그림을 다시 그릴 수 있다면 그 10개에 그림의 내용이 담겨 있다는 뜻이다. 되살리는 쪽이 디코더이고 인코더와 디코더를 이은 것이 오토인코더다. 정답은 입력 그 자체라서 라벨이 필요 없다.</p>
 <p>이번 단계에서 추가되는 것:</p>
 <ul>
 <li><strong><code>Decoder</code></strong>: 인코더를 거꾸로 밟는다. <code>Linear</code> 로 1,024개로 늘리고, <code>Unflatten</code> 으로 <code>(64, 4, 4)</code> 로 접고, 전치 합성곱(<code>ConvTranspose2d</code>, 크기를 키우는 합성곱) 3개로 28×28 까지 키운다. 마지막 <code>Sigmoid</code> 는 출력을 입력과 같은 0~1 범위로 맞춘다.</li>
@@ -96,7 +96,7 @@
 <section class="block notes"><div class="block-head"><h2>참고</h2></div><div class="prose"><h3><code>output_padding=1</code></h3>
 <p>전치 합성곱의 출력 크기는 <code>(입력 - 1) × stride + 커널</code> 이다. 마지막 층은 13에서 <code>(13 - 1) × 2 + 3 = 27</code> 이 되어 28에 1이 모자란다. 인코더의 첫 합성곱에서 <code>(28 - 3) // 2 + 1 = 13</code> 을 계산할 때 나머지가 버려졌기 때문이다. 27도 28도 인코더를 지나면 13이 된다. <code>output_padding=1</code> 은 둘 중 28을 고르라는 뜻이다(출력의 한쪽에 한 줄을 더한다).</p>
 <h3>5번의 느린 출발은 왜 생기나</h3>
-<p>demo로 확인한 것은 "시드에 따라 생긴다"까지다. 원인은 따로 확인하지 않았다. 다만 2단계에서 봤듯이 학습 전 잠재 변수는 0.05 안팎의 작은 값이고 그림마다 차이도 거의 없다. 디코더가 받는 입력이 그림마다 거의 같으니, 처음에는 그림을 구별해 되살릴 실마리가 약하다는 점은 짚어 둘 만하다. 한 에폭이 47 스텝뿐인 것도 demo 쪽 사정이다. 6만 장 전체로 돌리면 한 에폭이 469 스텝이다.</p></div></section>
+<p>demo로는 시드에 따라 생긴다는 것만 확인했다. 원인은 따로 확인하지 않았다. 다만 2단계에서 봤듯이 학습 전 잠재 변수는 0.05 안팎의 작은 값이고 그림마다 차이도 거의 없다. 디코더가 받는 입력이 그림마다 거의 같으니 처음에는 그림을 구별해 되살릴 실마리가 약하다. 한 에폭이 47 스텝뿐인 것도 demo 쪽 사정이다. 6만 장 전체로 돌리면 한 에폭이 469 스텝이다.</p></div></section>
 <nav class="pager"><a class="prev" href="02-encoder.html"><small>← 이전 02</small>그림 한 장을 숫자 10개로 줄이기</a><a class="next" href="04-cluster-accuracy.html"><small>다음 04 →</small>군집 번호 3은 숫자 3이 아니다</a></nav>
 <footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/deep-kmeans" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
 </main>

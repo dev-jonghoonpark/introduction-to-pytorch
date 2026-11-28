@@ -37,7 +37,7 @@ $$\text{손실} = \underbrace{\text{mean}\,(c_\text{예측} - c_\text{관측})^2
 
 ### `model.train()`
 
-이 모델에는 드롭아웃도 배치 정규화도 없어서 `train()` 과 `eval()` 의 동작이 같다. 그래도 채점 함수 `field_errors` 가 `model.eval()` 을 부르므로, 학습으로 돌아올 때 `train()` 을 명시해 둔다.
+이 모델에는 드롭아웃도 배치 정규화도 없어서 `train()` 과 `eval()` 의 동작이 같다. 그래도 채점 함수 `field_errors` 가 `model.eval()` 을 부르므로 학습으로 돌아올 때 `train()` 을 명시해 둔다.
 
 ### 에폭이 없다
 

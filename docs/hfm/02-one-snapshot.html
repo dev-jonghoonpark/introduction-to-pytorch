@@ -30,7 +30,7 @@
 <ul>
 <li><strong><code>snapshot(fields, index)</code></strong>: <code>index</code> 번째 시각의 열을 뽑아 텐서 두 개로 돌려준다.<ul>
 <li><code>inputs</code>: <code>(120000, 3)</code>. 열 순서는 <code>(t, x, y)</code>. 신경망에 넣을 좌표다.</li>
-<li><code>targets</code>: <code>(120000, 4)</code>. 열 순서는 <code>(c, u, v, p)</code>. 그 좌표에서의 정답이다.</li>
+<li><code>targets</code>: <code>(120000, 4)</code>. 열 순서는 <code>(c, u, v, p)</code>. 그 좌표의 정답이다.</li>
 </ul>
 </li>
 <li><strong><code>import torch</code></strong>: 넘파이 배열을 <code>float32</code> 텐서로 바꾸는 데 쓴다.</li>
@@ -42,7 +42,7 @@
 <li>1번: <code>inputs</code> 는 <code>(120000, 3)</code>, <code>targets</code> 는 <code>(120000, 4)</code>, 둘 다 <code>float32</code> 다. <code>t</code> 열에는 0.24 한 가지 값만 있다.</li>
 <li>3번: 마지막 시각에서 u 의 평균은 0.705, v 의 평균은 0.153, p 의 평균은 −0.125 다. c 는 0.484 에서 1.000 사이이고 표준편차가 0.096 으로 작다. 이 숫자들은 5단계에서 오차를 읽을 때 다시 쓴다.</li>
 <li>4번 그림: 왼쪽 위가 농도 c 다. 학습에 쓰는 것은 이 하나다. 나머지 셋(u, v, p)은 모델이 맞혀야 하는 숨은 값이고, 채점할 때만 꺼낸다.</li>
-<li>5번 그림: 농도 무늬가 시각마다 다르다. 농도는 유체를 타고 옮겨지므로, 무늬가 어떻게 움직이는지에 속도에 대한 단서가 들어 있다. 다만 시각 사이의 간격이 넓어서 한 장에서 다음 장으로 무늬가 어떻게 이어지는지 눈으로 따라가기는 어렵다.</li>
+<li>5번 그림: 농도 무늬가 시각마다 다르다. 농도는 유체를 타고 옮겨지므로 무늬가 어떻게 움직이는지에 속도에 대한 단서가 들어 있다. 다만 시각 사이의 간격이 넓어서 한 장에서 다음 장으로 무늬가 어떻게 이어지는지 눈으로 따라가기는 어렵다.</li>
 </ul></article>
 
 <section class="block">

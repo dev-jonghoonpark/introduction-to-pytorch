@@ -84,11 +84,11 @@
 <figure class="shot"><img src="images/02-labeled-and-unlabeled/labeled_200.png" alt="labeled_200" loading="lazy"></figure></div>
 </section>
 <section class="block notes"><div class="block-head"><h2>참고</h2></div><div class="prose"><h3>인덱스가 두 겹이다</h3>
-<p><code>labeled_idx</code>는 60,000장 안에서의 위치다. <code>train_idx</code>와 <code>val_idx</code>는 그렇게 꺼낸 1,200장(<code>x_labeled</code>) 안에서의 위치다. 그래서 <code>images[train_idx]</code>가 아니라 <code>x_labeled[train_idx]</code>로 꺼낸다.</p>
+<p><code>labeled_idx</code>는 60,000장 안에서 몇 번째인지를 가리킨다. <code>train_idx</code>와 <code>val_idx</code>는 그렇게 꺼낸 1,200장(<code>x_labeled</code>) 안에서 몇 번째인지를 가리킨다. 그래서 <code>images[train_idx]</code>가 아니라 <code>x_labeled[train_idx]</code>로 꺼낸다.</p>
 <h3>검증 데이터 1,000장도 라벨이다</h3>
 <p>검증 데이터는 학습 라벨의 5배다. "라벨이 200장뿐"이라는 설정에 비하면 넉넉한 편이고, 실제로 라벨이 귀한 상황이라면 검증용으로 이만큼 떼어 두기 어렵다. 이 예제에서는 검증 데이터로 가중치를 고치지 않고, 어느 시점의 가중치를 남길지 고르는 데만 쓴다(5단계).</p>
 <h3>시드</h3>
-<p><code>balanced_split</code>은 무작위로 뽑으므로 demo는 <code>load_data()</code> 앞에서 <code>set_seed(0)</code>을 부른다. 완성본의 <code>main()</code>도 같은 시드로 나누기 때문에, 이 그림의 200장이 마지막 단계까지 쓰는 200장이다.</p></div></section>
+<p><code>balanced_split</code>은 무작위로 뽑으므로 demo는 <code>load_data()</code> 앞에서 <code>set_seed(0)</code>을 부른다. 완성본의 <code>main()</code>도 같은 시드로 나누기 때문에 이 그림의 200장이 마지막 단계까지 쓰는 200장이다.</p></div></section>
 <nav class="pager"><a class="prev" href="01-balanced-split.html"><small>← 이전 01</small>클래스마다 같은 수만큼 뽑기</a><a class="next" href="03-model-and-accuracy.html"><small>다음 03 →</small>모델과 채점 함수</a></nav>
 <footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/pseudo-labeling" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
 </main>

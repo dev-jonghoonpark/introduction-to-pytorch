@@ -94,9 +94,9 @@
    784개 픽셀 → 10개 숫자: 78.4분의 1로 압축</pre></div>
 </section>
 <section class="block notes"><div class="block-head"><h2>참고</h2></div><div class="prose"><h3>마지막에 <code>ReLU</code> 가 한 번 더 있는 이유와 결과</h3>
-<p>잠재 변수를 내는 <code>Linear</code> 뒤에도 <code>ReLU</code> 가 있다. 그래서 잠재 변수에는 음수가 없다(4번 출력의 최솟값 0.000). 잠재 공간이 "모든 좌표가 0 이상인 영역"으로 제한되는 셈이다. 5단계에서 군집 중심을 <code>torch.rand</code>(0~1)로 초기화하는 것과 짝이 맞는다. 중심도 처음부터 같은 영역 안에 놓인다.</p>
+<p>잠재 변수를 내는 <code>Linear</code> 뒤에도 <code>ReLU</code> 가 있어서 잠재 변수에는 음수가 없다(4번 출력의 최솟값 0.000). 잠재 공간이 "모든 좌표가 0 이상인 영역"으로 제한되는 셈이다. 5단계에서 군집 중심을 <code>torch.rand</code>(0~1)로 초기화하는 것과 짝이 맞는다. 중심도 처음부터 같은 영역 안에 놓인다.</p>
 <h3>패딩이 없다</h3>
-<p><code>nn.Conv2d(1, k, 3, stride=2)</code> 에 <code>padding</code> 을 주지 않았다. 그래서 크기가 28 → 13 처럼 절반보다 조금 더 줄어든다. 3단계의 디코더가 이 크기를 거꾸로 되돌릴 때 한 군데서 1픽셀이 모자라게 되는데, 그 처리도 3단계에서 나온다.</p></div></section>
+<p><code>nn.Conv2d(1, k, 3, stride=2)</code> 에 <code>padding</code> 을 주지 않아서 크기가 28 → 13 처럼 절반보다 조금 더 줄어든다. 3단계의 디코더가 이 크기를 거꾸로 되돌릴 때 한 군데서 1픽셀이 모자라게 되는데, 그 처리도 3단계에서 나온다.</p></div></section>
 <nav class="pager"><a class="prev" href="01-data-as-one-tensor.html"><small>← 이전 01</small>MNIST를 텐서 하나로 올리기</a><a class="next" href="03-decoder.html"><small>다음 03 →</small>숫자 10개에서 그림을 되살리기</a></nav>
 <footer class="foot">교재: 「딥러닝을 위한 파이토치 입문」 예제를 현재 PyTorch에 맞춰 다시 쓴 코드 · 소스: <a href="https://github.com/dev-jonghoonpark/introduction-to-pytorch/tree/master/walkthroughs/deep-kmeans" target="_blank" rel="noopener">introduction-to-pytorch</a></footer>
 </main>
